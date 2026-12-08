@@ -113,6 +113,20 @@ namespace DevConsole.Runtime
                 "clear the console"
             );
 
+            Register(
+                "gui",
+                Scene.Global,
+                (_, host) =>
+                {
+                    if (DevConsole.Runtime.UI.DevPanel.Instance == null)
+                        host.AppendLine("gui: panel not available");
+                    else
+                        DevConsole.Runtime.UI.DevPanel.Instance.Toggle();
+                },
+                "gui",
+                "open or close the graphical panel (also Alt+H)"
+            );
+
             BuiltinCommands.RegisterAll();
         }
 

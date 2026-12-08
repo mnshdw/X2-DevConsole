@@ -45,10 +45,27 @@
       <HintPath>$(GameFolder)\UnityEngine.InputLegacyModule.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>$(GameFolder)\UnityEngine.UI.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>$(GameFolder)\UnityEngine.UIModule.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>$(GameFolder)\Newtonsoft.Json.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Sirenix.OdinInspector.Attributes">
       <HintPath>$(GameFolder)\Sirenix.OdinInspector.Attributes.dll</HintPath>
       <Private>False</Private>
     </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Panel translations, read by Runtime/UI/Loc.cs as DevConsole.Localization.<code>.json -->
+    <EmbeddedResource Include="Localization/*.json" LogicalName="DevConsole.Localization.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <Target Name="CopyOutputToDepot" AfterTargets="Build">

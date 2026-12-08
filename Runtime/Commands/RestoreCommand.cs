@@ -96,11 +96,18 @@ namespace DevConsole.Runtime.Commands
             host.AppendLine("not in Geoscape or GroundCombat");
         }
 
-        private static void ApplyRestoreSoldier(DevConsoleHost host, Entity target, string statArg)
+        // Also used by the GUI panel.
+        public static void ApplyRestoreSoldier(DevConsoleHost host, Entity target, string statArg)
         {
             var applied = new List<string>();
             var noop = new List<string>();
-            if (statArg == "all" || statArg == "health")
+            var inGroundCombat = GroundCombatContext.TryGetWorld(out _);
+            if ((statArg == "all" || statArg == "health") && !inGroundCombat && target.HasHitPoints())
+            {
+                // Geoscape: full heal through the injury rules (leaves the medical bay too).
+                (UnitCare.HealSoldier(target) ? applied : noop).Add("health");
+            }
+            else if (statArg == "all" || statArg == "health")
             {
                 var hpExists = StrategyContext.MaxStat(
                     target,
@@ -124,7 +131,7 @@ namespace DevConsole.Runtime.Commands
             ReportRestore(host, target, applied, noop, statArg);
         }
 
-        private static void ApplyRestoreAircraft(DevConsoleHost host, Entity target, string statArg)
+        public static void ApplyRestoreAircraft(DevConsoleHost host, Entity target, string statArg)
         {
             var applied = new List<string>();
             var noop = new List<string>();
