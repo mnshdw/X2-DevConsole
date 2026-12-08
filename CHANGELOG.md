@@ -1,0 +1,41 @@
+# Changelog
+
+## 0.16.0
+
+### Added
+
+- **Graphical panel** (Alt+H, or the `gui` command): a movable window with tabs that cover every
+  Geoscape and ground combat command, so nothing has to be typed.
+  - Resources: cash, operation points, alloys and alenium per base (`100k`, `2m` accepted).
+  - Bases: construction speed presets or a custom multiplier; buildings under construction with
+    progress, time left and *Finish* buttons.
+  - Research / Engineering: projects by status with a filter, *Finish* per project, and
+    *Finish everything* behind a second click.
+  - Soldiers / Aircraft: sortable table with state, health or hull, fuel and accuracy; filters by
+    search, personnel kind, state, base and loadout profile; check boxes and bulk actions
+    (*Heal all injured*, *Repair and refuel all*, main stats for the selection); a unit sheet with
+    per-stat buttons and restore actions; adding an aircraft to a free hangar.
+  - Panic: panic per region, or all regions at once.
+  - Items: every campaign item by category and search, *In stock only*, stock of the chosen base,
+    sortable columns, pages of 60.
+  - Combat: stun or kill all aliens, reload, X-ray; targeted actions (stun, kill, heal, teleport,
+    spawn a chosen species and rank) armed with a button and applied with **T** on the hovered tile.
+  - Base pickers are drop-downs, so any number of bases fits.
+- **`build` command**: `build list [base]`, `build complete [base]`, and `build speed <x|reset>`
+  (construction speed multiplier for the session, not stored in the save).
+- **Localization of the panel**: follows the game's language and falls back to English.
+  French is included, plus machine translations for German, Spanish, Polish, Brazilian Portuguese,
+  Russian, Japanese, Korean, Simplified and Traditional Chinese. A file in the mod's `lang/` folder
+  overrides or adds a language without rebuilding (see `Localization/README.md`). Console commands
+  and their output stay in English.
+
+### Changed
+
+- `research complete` / `engineering complete` finish every remaining unit of a manufacturing
+  order (eg. all 7 laser LMGs), one unit at a time through the game's normal delivery, instead of
+  only the current unit.
+- `restore health` / `restore all` on the Geoscape also clears injuries, so the game releases the
+  soldier from the medical bay.
+- While the console or a panel text field has focus, game keyboard shortcuts are muted; clicks and
+  mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the
+  console or the panel releases all of it.

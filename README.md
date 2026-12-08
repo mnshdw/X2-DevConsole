@@ -14,6 +14,21 @@ A debug mod for [Xenonauts 2](https://store.steampowered.com/app/538030/Xenonaut
 
 Press **Alt+G** in-game to toggle the console overlay. Type `help` to list available commands. Press **Esc** to close.
 
+Press **Alt+H** (or type `gui`) to open the graphical panel: a movable window with tabs and buttons for every command:
+
+- **Resources** - Cash, Operation Points, and per-base Alloys/Alenium: type an amount (`100k`, `2m` accepted) then *Add* / *Remove*
+- **Bases** - construction speed presets (x1 to x100) or a custom multiplier, and every building under construction with a progress bar, time left, and *Finish* buttons
+- **Research** / **Engineering** - projects grouped by status with a filter, a *Finish* button per project, and *Finish everything* (asks for a second click)
+- **Soldiers** / **Aircraft** - team table with state (injured, medical bay, damaged, refuelling), health/hull and fuel gauges, filters (search, personnel kind from the rank, state, base and loadout profile drop-downs), click a column header to sort; check boxes and bulk actions (heal or repair the selection or everyone who needs it, main stats for the selection). A name opens the unit sheet: -5/-1/+1/+5 buttons or a typed value per stat, and restore buttons. *Aircraft* also adds a new aircraft of any type to a free hangar. In the Geoscape, healing sets health to full and clears injuries, so the game releases the soldier from the medical bay
+- **Panic** - panic per region with a bar, *Add* / *Remove* per region or for all regions
+- **Items** - any campaign item, by category (weapons, ammo, armour...) and search, with *In stock only*; items the base holds come first; stock in the chosen base, *Add* / *Remove*, pages of 60, click a column header to sort
+- **Combat** - stun or kill all aliens, reload, X-ray toggle; targeted actions (stun, kill, heal, teleport the selected unit, spawn an alien of a chosen species and rank) are armed with a button, then applied by hovering the target on the map and pressing **T** (unbound by the game, so camera keys keep working); **Esc** disarms
+- Base pickers are drop-downs, so any number of bases fits
+
+Every panel action is also written to the console log. While the console or a panel text field has focus, the game's keyboard shortcuts are muted, and clicks or mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the panel (button, Alt+H, Esc, `gui`) releases all of that at once.
+
+The panel follows the game's language: English, French, and machine translations for the other game languages (German, Spanish, Polish, Brazilian Portuguese, Russian, Japanese, Korean, Simplified and Traditional Chinese). A missing language or string falls back to English. Console commands and their output stay in English. See [Localization/README.md](Localization/README.md) to fix or add a translation, including how to try one without rebuilding.
+
 ### Commands
 
 **Global** (always available):
@@ -37,7 +52,11 @@ The console will print candidates when there are multiple matches. Rank prefixes
 - `restore <stat|all> <name>` - restore stats; for soldiers `health`, `timeunits`; for aircrafts `health`, `fuel`, `armor`; `restore ?` lists stats
 - `aircraft add <type> [base]` - spawn an aircraft into an empty hangar, ignoring research and cost (eg. `aircraft add phantom`); `aircraft add ?` lists aircraft types, with no `base` arg, picks the first base with a free hangar
 - `research complete [<name>|all]` - finish research projects; with no arg, the currently in-progress one; `<name>` one project; `all` every project; `?` lists projects
+  - in-progress manufacturing orders are finished for every remaining unit (eg. all 7 laser LMGs), one unit at a time through the game's normal delivery
 - `engineering complete [<name>|all]` - finish engineering projects; same as `research complete`
+- `build list [base]` - list buildings under construction with progress and time left
+- `build complete [base]` - finish every building under construction, in all bases or in one base; takes effect on the next game tick
+- `build speed <x|reset>` - multiply construction speed (eg. `build speed 10`); with no arg, shows the current multiplier. Kept in memory only: not saved, resets to 1 when the game restarts
 
 **GroundCombat**:
 
