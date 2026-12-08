@@ -48,6 +48,12 @@ namespace DevConsole.Runtime
             );
         }
 
+        // Drives multi-unit project completion (see ProjectCompletion).
+        private void Update()
+        {
+            ProjectCompletion.Tick();
+        }
+
         private void OnEnable()
         {
             Log.Info($"{LogPrefix} DevConsoleHost OnEnable");

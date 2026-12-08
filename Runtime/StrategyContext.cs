@@ -531,23 +531,10 @@ namespace DevConsole.Runtime
             var completed = new List<string>();
             foreach (var item in snapshot)
             {
-                completed.Add(item.Filename);
-                var task = item.Task;
-                var project = item.Project;
-                world.QueueTask(() =>
-                {
-                    if (
-                        task.IsAlive()
-                        && task.HasProject()
-                        && task.Project().Value == project
-                        && task.IsInProjectStateMachine(
-                            ProjectStateMachineComponent.States.InProgress
-                        )
-                    )
-                    {
-                        task.ProgressPointsToMaximum();
-                    }
-                });
+                // Every remaining unit, not only the current one (see ProjectCompletion).
+                var units = ProjectCompletion.RemainingUnits(item.Task);
+                completed.Add(units > 1 ? $"{item.Filename} x{units}" : item.Filename);
+                ProjectCompletion.CompleteAllUnits(world, item.Task);
             }
             return completed;
         }
