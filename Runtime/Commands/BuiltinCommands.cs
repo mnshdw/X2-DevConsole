@@ -105,6 +105,16 @@ namespace DevConsole.Runtime.Commands
                 "research ? for details"
             );
 
+            CommandRegistry.Register(
+                "build",
+                Scene.Geoscape,
+                BuildCommand.Execute,
+                "build <list|complete|speed> [args]",
+                "build list [base] - buildings under construction and time left",
+                "build complete [base] - finish buildings under construction",
+                "build speed <x|reset> - construction speed multiplier (this session only)"
+            );
+
             // GroundCombat commands
 
             CommandRegistry.Register(
