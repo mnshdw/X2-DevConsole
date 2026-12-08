@@ -108,13 +108,18 @@ namespace DevConsole.Runtime.Commands
                 return;
             }
             BuiltinCommands.WarnOnce(host);
-            if (!GroundCombatContext.TryReloadActiveWeapon(unit!, out var reason))
+            var name = unit!.HasName() ? unit.Name().value : unit.ToString();
+            if (!GroundCombatContext.TryReloadWeapons(unit, out var refilled, out var full, out var reason))
             {
-                host.AppendLine($"reload refused: {reason}");
+                host.AppendLine($"reload ({name}): {reason}");
                 return;
             }
-            host.AppendLine($"reloaded: {unit}");
-            Log.Info($"{LogPrefix} reload: unit={unit}");
+            host.AppendLine(
+                refilled == 0
+                    ? $"reload ({name}): magazines already full ({full})"
+                    : $"reload ({name}): {refilled} magazine(s) refilled" + (full > 0 ? $", {full} already full" : "")
+            );
+            Log.Info($"{LogPrefix} reload: unit={unit} refilled={refilled} full={full}");
         }
 
         public static void ExecuteSpawn(string[] args, DevConsoleHost host)

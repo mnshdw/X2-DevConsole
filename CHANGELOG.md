@@ -42,5 +42,10 @@
 - While the console or a panel text field has focus, game keyboard shortcuts are muted; clicks and
   mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the
   console or the panel releases all of it.
+- `reload` refills the magazine of every weapon the unit carries, not only the active item, and
+  says how many were refilled or already full.
+- Commands that target the unit under the cursor (`stun`, `kill`, `restore`, and the panel's
+  targeted actions) also find a stunned or unconscious unit, or one behind a door: the game's own
+  cursor pick ignores those, so the unit standing on the hovered tile is used instead.
 - The game does not receive the key of a Dev Console shortcut: with the game's debug UI on, the
   H of Alt+H would also open the game's debug panel, and T is one of its cheat keys.

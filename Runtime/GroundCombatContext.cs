@@ -12,6 +12,7 @@ using UnityEngine;
 using Xenonauts;
 using Xenonauts.Common.Components;
 using Xenonauts.Common.Components.Combatant;
+using Xenonauts.Common.Components.Item;
 using Xenonauts.GroundCombat;
 using Xenonauts.GroundCombat.Animation.Acts;
 using Xenonauts.GroundCombat.Components;
@@ -38,8 +39,42 @@ namespace DevConsole.Runtime
             if (tracker == null || !tracker.HasPick)
                 return false;
             entity = tracker.LastPickedEntity;
-            address = tracker.LastPickedAddress;
+            address = tracker.LastPickedAddress.isValid ? tracker.LastPickedAddress : tracker.LastTileAddress;
+            // The game's own pick only returns visible conscious enemies, the player's conscious
+            // units and interactive objects (doors...). A stunned or unconscious unit, or one
+            // standing behind a door, is never picked: fall back to a combatant on the hovered tile.
+            if (entity == null || !entity.HasLifeStatus())
+            {
+                var onTile = CombatantOnTile(world, tracker.LastTileAddress);
+                if (onTile != null)
+                    entity = onTile;
+            }
             return true;
+        }
+
+        private static Entity? CombatantOnTile(World world, Address tile)
+        {
+            if (!tile.isValid)
+                return null;
+            var board = world.GetSystem<GCBoardSystem>()?.Board;
+            if (board == null)
+                return null;
+            try
+            {
+                var slot = board.GetSlot(tile);
+                if (slot == null)
+                    return null;
+                foreach (Entity e in slot)
+                {
+                    if (e != null && e.HasLifeStatus())
+                        return e;
+                }
+            }
+            catch (System.Exception ex)
+            {
+                Log.Error($"{LogPrefix} tile lookup failed: {ex.Message}");
+            }
+            return null;
         }
 
         public static AlignmentComponent.Alignment AlignmentToXenonauts(World world, Entity target)
@@ -83,28 +118,49 @@ namespace DevConsole.Runtime
             return unit != null;
         }
 
-        // Refills the selected unit active weapon ammo by topping up the loaded magazine
-        // Shots range. Copy from DebugCheatPanelFragment.UseReload.
-        public static bool TryReloadActiveWeapon(Entity unit, out string reason)
+        // Refills the magazine loaded in every weapon the unit carries (active item first),
+        // like DebugCheatPanelFragment.UseReload does for the active item only. The game keeps an
+        // empty magazine in the weapon until a normal reload, so this also works on empty
+        // weapons; a weapon with no magazine at all (unloaded in the inventory) is skipped.
+        public static bool TryReloadWeapons(Entity unit, out int refilled, out int alreadyFull, out string reason)
         {
+            refilled = 0;
+            alreadyFull = 0;
             if (unit == null)
             {
                 reason = "no unit";
                 return false;
             }
-            Entity weapon = unit.ActiveItem();
-            if (weapon == null)
+            var weapons = new List<Entity>();
+            Entity active = unit.ActiveItem();
+            if (active != null)
+                weapons.Add(active);
+            foreach (Entity item in InventoryEntityExtensions.GetContentsOfInventory(unit, 0))
             {
-                reason = "no active weapon";
+                if (item != null && !weapons.Contains(item))
+                    weapons.Add(item);
+            }
+            foreach (var weapon in weapons)
+            {
+                if (!weapon.HasLoadedAmmo())
+                    continue;
+                Entity ammo = weapon.LoadedAmmo();
+                if (ammo == null || !ammo.HasShots())
+                    continue;
+                var shots = ammo.Shots();
+                if (shots.Value >= shots.Maximum)
+                {
+                    alreadyFull++;
+                    continue;
+                }
+                ammo.DeltaShots(shots.Maximum);
+                refilled++;
+            }
+            if (refilled == 0 && alreadyFull == 0)
+            {
+                reason = "no carried weapon has a magazine loaded (a weapon without one needs a normal reload first)";
                 return false;
             }
-            Entity ammo = weapon.LoadedAmmo();
-            if (ammo == null)
-            {
-                reason = "weapon has no loaded ammo";
-                return false;
-            }
-            ammo.DeltaShots(ammo.Shots().Maximum);
             reason = "";
             return true;
         }
