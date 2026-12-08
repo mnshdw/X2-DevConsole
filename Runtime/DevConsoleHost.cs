@@ -9,7 +9,6 @@ namespace DevConsole.Runtime
     [DefaultExecutionOrder(int.MinValue)]
     public class DevConsoleHost : MonoBehaviour
     {
-        private const KeyCode ToggleKey = KeyCode.G;
         private const int MaxLines = 200;
         private const string InputControlName = "DevConsoleInput";
 
@@ -48,7 +47,7 @@ namespace DevConsole.Runtime
             }
             // Alt avoids Ctrl (used by free-aim) and Shift (held for sprint).
             AppendLine(
-                $"<color=#a0a0a0>DevConsole ready. Press</color> {Key("Alt+G")} <color=#a0a0a0>to toggle,</color> {Key("Alt+H")} <color=#a0a0a0>for the GUI panel,</color> {Key("Esc")} <color=#a0a0a0>to close,</color> {Key("Up/Down")} <color=#a0a0a0>for history. Type</color> {Cmd("help")} <color=#a0a0a0>for commands.</color>"
+                $"<color=#a0a0a0>DevConsole ready. Press</color> {Key(Hotkeys.Label(HotkeyAction.Console))} <color=#a0a0a0>to toggle,</color> {Key(Hotkeys.Label(HotkeyAction.Panel))} <color=#a0a0a0>for the GUI panel,</color> {Key("Esc")} <color=#a0a0a0>to close,</color> {Key("Up/Down")} <color=#a0a0a0>for history. Type</color> {Cmd("help")} <color=#a0a0a0>for commands.</color>"
             );
         }
 
@@ -75,10 +74,11 @@ namespace DevConsole.Runtime
 
             // Toggle handled here (not in Update) so it works even when the game's
             // Input.GetKeyDown poll is suppressed by GroundCombat input handling.
-            // Alt+G toggles. Esc closes only.
-            if (ev.type == EventType.KeyDown)
+            // The console shortcut (Alt+G by default) toggles. Esc closes only. While the panel
+            // waits for a new shortcut, every key belongs to the panel.
+            if (ev.type == EventType.KeyDown && !Hotkeys.Listening)
             {
-                var isToggle = ev.alt && ev.keyCode == ToggleKey;
+                var isToggle = Hotkeys.Matches(HotkeyAction.Console, ev);
                 var isClose = _visible && ev.keyCode == KeyCode.Escape;
                 if (isToggle || isClose)
                 {

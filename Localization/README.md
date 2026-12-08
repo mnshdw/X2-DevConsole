@@ -54,7 +54,7 @@ Mods/dev_console/
 A file there wins over the embedded table with the same name, and a new file (for example
 `it.json`) adds a language. Restart the game, or switch the game language back and forth, to
 reload it. The game log shows which table was loaded:
-`[DevConsole] panel language: game='fr-FR' table='fr' strings=226`.
+`[DevConsole] panel language: game='fr-FR' table='fr' strings=245`.
 
 ## Adding or improving a language in the mod
 

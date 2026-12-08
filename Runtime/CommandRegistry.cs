@@ -124,7 +124,7 @@ namespace DevConsole.Runtime
                         DevConsole.Runtime.UI.DevPanel.Instance.Toggle();
                 },
                 "gui",
-                "open or close the graphical panel (also Alt+H)"
+                "open or close the graphical panel (also Alt+H, editable in its Shortcuts tab)"
             );
 
             BuiltinCommands.RegisterAll();

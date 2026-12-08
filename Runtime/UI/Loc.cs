@@ -178,10 +178,7 @@ namespace DevConsole.Runtime.UI
         {
             try
             {
-                var location = typeof(Loc).Assembly.Location;
-                if (string.IsNullOrEmpty(location))
-                    return null;
-                var modRoot = Directory.GetParent(Path.GetDirectoryName(location)!)?.Parent?.FullName;
+                var modRoot = ModPaths.Root();
                 var folder = modRoot == null ? null : Path.Combine(modRoot, "lang");
                 return folder != null && Directory.Exists(folder) ? folder : null;
             }

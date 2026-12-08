@@ -23,9 +23,10 @@ Press **Alt+H** (or type `gui`) to open the graphical panel: a movable window wi
 - **Panic** - panic per region with a bar, *Add* / *Remove* per region or for all regions
 - **Items** - any campaign item, by category (weapons, ammo, armour...) and search, with *In stock only*; items the base holds come first; stock in the chosen base, *Add* / *Remove*, pages of 60, click a column header to sort
 - **Combat** - stun or kill all aliens, reload, X-ray toggle; targeted actions (stun, kill, heal, teleport the selected unit, spawn an alien of a chosen species and rank) are armed with a button, then applied by hovering the target on the map and pressing **T** (unbound by the game, so camera keys keep working); **Esc** disarms
+- **Shortcuts** - change the console (Alt+G), panel (Alt+H) and target (T) shortcuts: click *Change*, then press the new combination; *Default* and *Reset all* restore them. They are saved in `hotkeys.json` in the mod folder
 - Base pickers are drop-downs, so any number of bases fits
 
-Every panel action is also written to the console log. While the console or a panel text field has focus, the game's keyboard shortcuts are muted, and clicks or mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the panel (button, Alt+H, Esc, `gui`) releases all of that at once.
+Every panel action is also written to the console log. While the console or a panel text field has focus, the game's keyboard shortcuts are muted, and clicks or mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the panel (button, Alt+H, Esc, `gui`) releases all of that at once. The game never receives the key of a Dev Console shortcut: with the game's debug UI on, the H of Alt+H would otherwise also open the game's debug panel.
 
 The panel follows the game's language: English, French, and machine translations for the other game languages (German, Spanish, Polish, Brazilian Portuguese, Russian, Japanese, Korean, Simplified and Traditional Chinese). A missing language or string falls back to English. Console commands and their output stay in English. See [Localization/README.md](Localization/README.md) to fix or add a translation, including how to try one without rebuilding.
 

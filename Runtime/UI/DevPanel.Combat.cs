@@ -12,14 +12,13 @@ namespace DevConsole.Runtime.UI
     //
     // Cursor-targeted actions (stun, kill, restore, teleport, spawn) cannot be applied with a
     // click: the click would also reach the game and move or fire with the selected soldier.
-    // Instead the user arms an action, hovers the target on the map and presses T, a key the
-    // game does not bind, so camera keys keep working while aiming. The action stays armed to
+    // Instead the user arms an action, hovers the target on the map and presses the target key
+    // (T by default, see Hotkeys), a key the game does not bind, so camera keys keep working
+    // while aiming. The action stays armed to
     // chain several targets; Esc disarms it. The commands read the hovered tile through
     // PickingTracker, exactly like the console versions.
     public partial class DevPanel
     {
-        private const KeyCode TargetKey = KeyCode.T;
-
         private enum TargetAction
         {
             None,
@@ -87,10 +86,10 @@ namespace DevConsole.Runtime.UI
                 ev.Use();
                 return true;
             }
-            if (ev.keyCode == TargetKey && !ev.alt && !ev.control && !ev.shift && GUIUtility.keyboardControl == 0)
+            if (Hotkeys.Matches(HotkeyAction.Target, ev) && GUIUtility.keyboardControl == 0)
             {
                 if (UiBlocker.IsPointerOverAny())
-                    Print(Loc.T("Aiming: put the mouse on the target on the map, then press T"));
+                    Print(Loc.T("Aiming: put the mouse on the target on the map, then press {0}", Hotkeys.Label(HotkeyAction.Target)));
                 else
                     RunSafely(ApplyTargetAction);
                 ev.Use();
@@ -169,7 +168,7 @@ namespace DevConsole.Runtime.UI
             GUILayout.Space(6);
             GUILayout.Label(Loc.T("Actions on a target"), s.Section);
             GUILayout.Label(
-                Loc.T("Pick an action, hover the target on the map, then press T. The action stays armed to chain several targets; Esc to stop."),
+                Loc.T("Pick an action, hover the target on the map, then press {0}. The action stays armed to chain several targets; Esc to stop.", Hotkeys.Label(HotkeyAction.Target)),
                 s.MutedLabel
             );
             GUILayout.BeginHorizontal();
@@ -188,7 +187,7 @@ namespace DevConsole.Runtime.UI
             GUILayout.Label(
                 _targetAction == TargetAction.None
                     ? Loc.T("No action armed.")
-                    : Loc.T("<color=#ffd166><b>Armed: {0}</b></color> · hovered target: {1} · <b>T</b> to apply, <b>Esc</b> to stop", Loc.T(armedLabel), _hovered),
+                    : Loc.T("<color=#ffd166><b>Armed: {0}</b></color> · hovered target: {1} · <b>{2}</b> to apply, <b>Esc</b> to stop", Loc.T(armedLabel), _hovered, Hotkeys.Label(HotkeyAction.Target)),
                 s.Label
             );
 
@@ -224,7 +223,7 @@ namespace DevConsole.Runtime.UI
             if (action == TargetAction.None)
                 Print(Loc.T("Aiming: stopped"));
             else
-                Print(Loc.T("Aiming: {0}. Hover the target and press T.", Loc.T(TargetActions.First(a => a.Action == action).Label)));
+                Print(Loc.T("Aiming: {0}. Hover the target and press {1}.", Loc.T(TargetActions.First(a => a.Action == action).Label), Hotkeys.Label(HotkeyAction.Target)));
         }
 
         private static string EntityLabel(Entity entity) =>

@@ -15,7 +15,7 @@ using static DevConsole.ModConstants;
 
 namespace DevConsole.Runtime.UI
 {
-    // Graphical front-end for the console commands (Alt+H).
+    // Graphical front-end for the console commands (Alt+H by default, see Hotkeys).
     //
     // IMGUI window drawn on top of the game. All game mutations reuse the console's code paths
     // (StrategyContext, ConstructionService, PanelData, CommandRegistry), and every action is
@@ -29,7 +29,6 @@ namespace DevConsole.Runtime.UI
     {
         public static DevPanel? Instance { get; private set; }
 
-        private const KeyCode ToggleKey = KeyCode.H;
         private const int WindowId = 0x58324450;
         private const float RefreshInterval = 0.5f;
         private const float BaseWidth = 940f;
@@ -47,6 +46,7 @@ namespace DevConsole.Runtime.UI
             Panic,
             Items,
             Combat,
+            Shortcuts,
         }
 
         private static readonly string[] TabLabels =
@@ -60,6 +60,7 @@ namespace DevConsole.Runtime.UI
             "Panic",
             "Items",
             "Combat",
+            "Shortcuts",
         };
 
         private static readonly float[] SpeedPresets = { 1f, 2f, 5f, 10f, 50f, 100f };
@@ -134,6 +135,8 @@ namespace DevConsole.Runtime.UI
                 Instance = null;
             _blocker.Destroy();
             GameContext.PanelHasKeyboardFocus = false;
+            Hotkeys.Listening = false;
+            Hotkeys.TargetArmed = false;
         }
 
         public void Toggle() => SetVisible(!_visible);
@@ -145,6 +148,8 @@ namespace DevConsole.Runtime.UI
             if (!visible)
             {
                 _targetAction = TargetAction.None;
+                Hotkeys.TargetArmed = false;
+                StopListening();
                 _openDropdown = null;
                 _blocker.Hide();
                 GameContext.PanelHasKeyboardFocus = false;
@@ -156,7 +161,12 @@ namespace DevConsole.Runtime.UI
         private void OnGUI()
         {
             var ev = Event.current;
-            if (ev.type == EventType.KeyDown && ev.alt && ev.keyCode == ToggleKey)
+            if (_visible && _listeningFor != null && ev.type == EventType.KeyDown)
+            {
+                HandleListening(ev);
+                return;
+            }
+            if (Hotkeys.Matches(HotkeyAction.Panel, ev))
             {
                 Toggle();
                 ev.Use();
@@ -164,10 +174,15 @@ namespace DevConsole.Runtime.UI
             }
             if (!_visible)
             {
-                // Belt and braces: a hidden panel must never leave its click blocker behind.
+                // Belt and braces: a hidden panel must never leave its click blocker, its armed
+                // target key or a pending shortcut capture behind.
                 _blocker.Hide();
+                Hotkeys.TargetArmed = false;
+                if (_listeningFor != null || Hotkeys.Listening)
+                    StopListening();
                 return;
             }
+            Hotkeys.TargetArmed = _targetAction != TargetAction.None;
 
             if (HandleTargetingKeys(ev))
                 return;
@@ -249,9 +264,18 @@ namespace DevConsole.Runtime.UI
             _nextRefresh = Time.unscaledTime + (_targetAction != TargetAction.None ? 0.1f : RefreshInterval);
             if (_tab == Tab.Combat)
             {
-                RefreshCombat();
+                try
+                {
+                    RefreshCombat();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error($"{LogPrefix} panel combat refresh failed: {ex}");
+                }
                 return;
             }
+            if (_tab == Tab.Shortcuts)
+                return;
             _inGeoscape = StrategyContext.TryGetWorld(out var world);
             _bases.Clear();
             _baseNames.Clear();
@@ -360,6 +384,8 @@ namespace DevConsole.Runtime.UI
                         _tab = tab;
                         _filter = "";
                         _targetAction = TargetAction.None;
+                        StopListening();
+                        _shortcutMessage = "";
                         _itemCatalog = null;
                         _openDropdown = null;
                     });
@@ -374,6 +400,8 @@ namespace DevConsole.Runtime.UI
             GUILayout.BeginVertical(GUILayout.ExpandHeight(true));
             if (_tab == Tab.Combat)
                 DrawCombatTab();
+            else if (_tab == Tab.Shortcuts)
+                DrawShortcutsTab();
             else if (!_inGeoscape)
                 GUILayout.Label(Loc.T("These settings are available on the Geoscape."), s.MutedLabel);
             else
@@ -731,7 +759,14 @@ namespace DevConsole.Runtime.UI
                 GUILayout.Label(line, s.Log);
             for (int i = lines.Count; i < 4; i++)
                 GUILayout.Label(" ", s.Log);
-            GUILayout.Label(Loc.T("Alt+H: show/hide · Esc: close · Alt+G: console · drag the window by its title"), s.MutedLabel);
+            GUILayout.Label(
+                Loc.T(
+                    "{0}: show/hide · Esc: close · {1}: console · drag the window by its title",
+                    Hotkeys.Label(HotkeyAction.Panel),
+                    Hotkeys.Label(HotkeyAction.Console)
+                ),
+                s.MutedLabel
+            );
         }
 
         // ---------------------------------------------------------------- actions

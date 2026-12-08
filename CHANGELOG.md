@@ -20,6 +20,9 @@
     sortable columns, pages of 60.
   - Combat: stun or kill all aliens, reload, X-ray; targeted actions (stun, kill, heal, teleport,
     spawn a chosen species and rank) armed with a button and applied with **T** on the hovered tile.
+  - Shortcuts: the console, panel and target shortcuts can be changed (press the new
+    combination), reset one by one or all at once, and are saved in `hotkeys.json` in the mod
+    folder.
   - Base pickers are drop-downs, so any number of bases fits.
 - **`build` command**: `build list [base]`, `build complete [base]`, and `build speed <x|reset>`
   (construction speed multiplier for the session, not stored in the save).
@@ -39,3 +42,5 @@
 - While the console or a panel text field has focus, game keyboard shortcuts are muted; clicks and
   mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the
   console or the panel releases all of it.
+- The game does not receive the key of a Dev Console shortcut: with the game's debug UI on, the
+  H of Alt+H would also open the game's debug panel, and T is one of its cheat keys.
