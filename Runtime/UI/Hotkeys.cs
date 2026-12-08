@@ -122,7 +122,12 @@ namespace DevConsole.Runtime.UI
     // The game reads its keys through Common.Input.InputSystem, which skips every key while
     // IsFocusedOnUIInputField() is true. Patches.KeyboardCapturePatch asks ShouldMuteGame(), so the
     // key of a mod shortcut (eg. the H of Alt+H) never reaches the game: with the debug UI on,
-    // H opens the game's debug panel and several letters (T among them) are cheat keys.
+    // H opens the game's debug panel.
+    //
+    // The game's cheat mode (DebugCheatPanelFragment.HandleKeyboardInput) reads a set of plain
+    // letters, with or without modifiers (T: max time units of the hovered unit, U: max health...).
+    // Mod shortcuts may not use them, so those cheats keep working while the panel is open; the
+    // default target key is Z, which the game reads nowhere.
     public static class Hotkeys
     {
         public const string FileName = "hotkeys.json";
@@ -131,7 +136,34 @@ namespace DevConsole.Runtime.UI
         {
             [HotkeyAction.Console] = new Hotkey(KeyCode.G, alt: true),
             [HotkeyAction.Panel] = new Hotkey(KeyCode.H, alt: true),
-            [HotkeyAction.Target] = new Hotkey(KeyCode.T),
+            [HotkeyAction.Target] = new Hotkey(KeyCode.Z),
+        };
+
+        // Keys of the game's cheat mode and debug panel (see the class comment). The panel's
+        // default Alt+H is the one exception: the game reads H without modifiers too, so Alt+H is
+        // muted for the game while H alone still opens its debug panel.
+        public static readonly KeyCode[] GameCheatKeys =
+        {
+            KeyCode.B,
+            KeyCode.C,
+            KeyCode.F,
+            KeyCode.H,
+            KeyCode.J,
+            KeyCode.K,
+            KeyCode.L,
+            KeyCode.M,
+            KeyCode.N,
+            KeyCode.O,
+            KeyCode.P,
+            KeyCode.R,
+            KeyCode.T,
+            KeyCode.U,
+            KeyCode.V,
+            KeyCode.Y,
+            KeyCode.Semicolon,
+            KeyCode.LeftBracket,
+            KeyCode.RightBracket,
+            KeyCode.F10,
         };
 
         // Keys a shortcut may not use: they already mean something to the console or the panel.
@@ -201,6 +233,8 @@ namespace DevConsole.Runtime.UI
         {
             if (Reserved.Contains(hotkey.Key) || IsModifierKey(hotkey.Key) || hotkey.Key >= KeyCode.Mouse0)
                 return ("{0} is reserved, pick another key", hotkey.ToString());
+            if (UsesGameCheatKey(action, hotkey))
+                return ("{0} is a key of the game's cheat mode, pick another key", hotkey.ToString());
             if (action != HotkeyAction.Target && !hotkey.Ctrl && !hotkey.Alt)
                 return ("This shortcut needs Alt or Ctrl, so typing in a text field does not trigger it", "");
             if (hotkey.Ctrl && !hotkey.Alt && TextEditing.Contains(hotkey.Key))
@@ -214,6 +248,9 @@ namespace DevConsole.Runtime.UI
             Save();
             return null;
         }
+
+        private static bool UsesGameCheatKey(HotkeyAction action, Hotkey hotkey) =>
+            Array.IndexOf(GameCheatKeys, hotkey.Key) >= 0 && !hotkey.Equals(Defaults[action]);
 
         public static void Reset(HotkeyAction action)
         {
@@ -265,7 +302,8 @@ namespace DevConsole.Runtime.UI
                 foreach (var pair in saved ?? new Dictionary<string, string>())
                 {
                     if (Enum.TryParse<HotkeyAction>(pair.Key, ignoreCase: true, out var action)
-                        && Hotkey.TryParse(pair.Value, out var hotkey))
+                        && Hotkey.TryParse(pair.Value, out var hotkey)
+                        && !UsesGameCheatKey(action, hotkey))
                         result[action] = hotkey;
                     else
                         Log.Error($"{LogPrefix} {FileName}: ignored '{pair.Key}': '{pair.Value}'");

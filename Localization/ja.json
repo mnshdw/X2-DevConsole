@@ -245,5 +245,9 @@
   "{0} is reserved, pick another key": "{0} は予約済みです。別のキーを選んでください",
   "This shortcut needs Alt or Ctrl, so typing in a text field does not trigger it": "テキスト入力中に誤って反応しないよう、このショートカットには Alt か Ctrl が必要です",
   "{0} is used to edit text, pick another key": "{0} はテキスト編集に使われます。別のキーを選んでください",
-  "{0} is already used by another shortcut": "{0} は別のショートカットで使用中です"
+  "{0} is already used by another shortcut": "{0} は別のショートカットで使用中です",
+  "Heal the selected unit": "選択中のユニットを治療",
+  "No unit selected": "ユニットが選択されていません",
+  "{0} is a key of the game's cheat mode, pick another key": "{0} はゲームのチートモードのキーです。別のキーを選んでください",
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "ゲームのチートモードのキー（{0}）は使えません。このパネルを開いている間もチートが使えるようにするためです。"
 }

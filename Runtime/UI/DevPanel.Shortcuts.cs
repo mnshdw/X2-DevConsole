@@ -63,6 +63,24 @@ namespace DevConsole.Runtime.UI
             Print(Loc.T("Shortcut changed: {0} = {1}", Loc.T(RowLabel(action)), hotkey.ToString()));
         }
 
+        private static string CheatKeyList()
+        {
+            var names = new System.Collections.Generic.List<string>();
+            foreach (var key in Hotkeys.GameCheatKeys)
+            {
+                names.Add(
+                    key switch
+                    {
+                        KeyCode.Semicolon => ";",
+                        KeyCode.LeftBracket => "[",
+                        KeyCode.RightBracket => "]",
+                        _ => Hotkey.KeyName(key),
+                    }
+                );
+            }
+            return string.Join(" ", names);
+        }
+
         private static string RowLabel(HotkeyAction action)
         {
             foreach (var row in ShortcutRows)
@@ -127,6 +145,10 @@ namespace DevConsole.Runtime.UI
             );
             GUILayout.Label(
                 Loc.T("While a Dev Console shortcut is pressed, the game does not receive its key. The target key belongs to the mod only while a combat action is armed."),
+                s.MutedLabel
+            );
+            GUILayout.Label(
+                Loc.T("Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.", CheatKeyList()),
                 s.MutedLabel
             );
             GUILayout.Label(

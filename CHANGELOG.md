@@ -18,8 +18,10 @@
   - Panic: panic per region, or all regions at once.
   - Items: every campaign item by category and search, *In stock only*, stock of the chosen base,
     sortable columns, pages of 60.
-  - Combat: stun or kill all aliens, reload, X-ray; targeted actions (stun, kill, heal, teleport,
-    spawn a chosen species and rank) armed with a button and applied with **T** on the hovered tile.
+  - Combat: stun or kill all aliens, reload or heal the selected unit, X-ray; targeted actions
+    (stun, kill, heal, teleport, spawn a chosen species and rank) armed with a button and applied
+    with **Z** on the hovered tile. Healing restores health, clears stun and stops bleeding,
+    without refilling time units.
   - Shortcuts: the console, panel and target shortcuts can be changed (press the new
     combination), reset one by one or all at once, and are saved in `hotkeys.json` in the mod
     folder.
@@ -37,6 +39,7 @@
 - `research complete` / `engineering complete` finish every remaining unit of a manufacturing
   order (eg. all 7 laser LMGs), one unit at a time through the game's normal delivery, instead of
   only the current unit.
+- `restore health` / `restore all` in ground combat also stops bleeding.
 - `restore health` / `restore all` on the Geoscape also clears injuries, so the game releases the
   soldier from the medical bay.
 - While the console or a panel text field has focus, game keyboard shortcuts are muted; clicks and
@@ -48,4 +51,6 @@
   targeted actions) also find a stunned or unconscious unit, or one behind a door: the game's own
   cursor pick ignores those, so the unit standing on the hovered tile is used instead.
 - The game does not receive the key of a Dev Console shortcut: with the game's debug UI on, the
-  H of Alt+H would also open the game's debug panel, and T is one of its cheat keys.
+  H of Alt+H would also open the game's debug panel. Mod shortcuts may not use the keys of the
+  game's cheat mode, so those cheats (eg. T, max time units of the hovered unit) keep working
+  while the panel is open.

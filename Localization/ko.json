@@ -245,5 +245,9 @@
   "{0} is reserved, pick another key": "{0} 키는 예약되어 있습니다. 다른 키를 고르세요",
   "This shortcut needs Alt or Ctrl, so typing in a text field does not trigger it": "텍스트 입력 중에 실행되지 않도록 이 단축키에는 Alt 또는 Ctrl이 필요합니다",
   "{0} is used to edit text, pick another key": "{0} 키는 텍스트 편집에 쓰입니다. 다른 키를 고르세요",
-  "{0} is already used by another shortcut": "{0} 키는 이미 다른 단축키에 쓰이고 있습니다"
+  "{0} is already used by another shortcut": "{0} 키는 이미 다른 단축키에 쓰이고 있습니다",
+  "Heal the selected unit": "선택한 유닛 치료",
+  "No unit selected": "선택한 유닛이 없습니다",
+  "{0} is a key of the game's cheat mode, pick another key": "{0} 키는 게임 치트 모드의 키입니다. 다른 키를 고르세요",
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "게임 치트 모드의 키({0})는 쓸 수 없습니다. 이 패널이 열려 있어도 치트를 계속 쓸 수 있게 하기 위해서입니다."
 }

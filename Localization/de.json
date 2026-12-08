@@ -245,5 +245,9 @@
   "{0} is reserved, pick another key": "{0} ist reserviert, bitte eine andere Taste wählen",
   "This shortcut needs Alt or Ctrl, so typing in a text field does not trigger it": "Dieses Kürzel braucht Alt oder Strg, damit es beim Tippen in einem Textfeld nicht auslöst",
   "{0} is used to edit text, pick another key": "{0} dient zum Bearbeiten von Text, bitte eine andere Taste wählen",
-  "{0} is already used by another shortcut": "{0} wird bereits von einem anderen Kürzel verwendet"
+  "{0} is already used by another shortcut": "{0} wird bereits von einem anderen Kürzel verwendet",
+  "Heal the selected unit": "Ausgewählte Einheit heilen",
+  "No unit selected": "Keine Einheit ausgewählt",
+  "{0} is a key of the game's cheat mode, pick another key": "{0} ist eine Taste des Cheat-Modus des Spiels, bitte eine andere Taste wählen",
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Tasten des Cheat-Modus des Spiels ({0}) werden abgelehnt, damit seine Cheats bei geöffnetem Fenster weiter funktionieren."
 }

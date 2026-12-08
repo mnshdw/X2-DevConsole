@@ -13,8 +13,8 @@ namespace DevConsole.Runtime.UI
     // Cursor-targeted actions (stun, kill, restore, teleport, spawn) cannot be applied with a
     // click: the click would also reach the game and move or fire with the selected soldier.
     // Instead the user arms an action, hovers the target on the map and presses the target key
-    // (T by default, see Hotkeys), a key the game does not bind, so camera keys keep working
-    // while aiming. The action stays armed to
+    // (Z by default, see Hotkeys), a key the game reads nowhere, so camera keys and the game's
+    // cheat keys keep working while aiming. The action stays armed to
     // chain several targets; Esc disarms it. The commands read the hovered tile through
     // PickingTracker, exactly like the console versions.
     public partial class DevPanel
@@ -60,7 +60,7 @@ namespace DevConsole.Runtime.UI
             _selectedCombatant = GroundCombatContext.TryGetSelectedUnit(world, out var unit) && unit != null
                 ? EntityLabel(unit)
                 : Loc.T("none");
-            if (GroundCombatContext.TryGetCursorPick(world, out var picked, out var address))
+            if (GroundCombatContext.TryGetCursorPick(world, out var picked, out var address) && (picked != null || address.isValid))
                 _hovered = picked != null ? EntityLabel(picked) : Loc.T("empty tile ({0}, {1})", address.i, address.j);
             else
                 _hovered = Loc.T("nothing (hover the map)");
@@ -98,6 +98,20 @@ namespace DevConsole.Runtime.UI
             return false;
         }
 
+        // Immediate heal of the selected soldier, without aiming: health, stun and bleeding,
+        // not time units (same rules as the targeted Heal).
+        private void HealSelectedUnit()
+        {
+            if (!GroundCombatContext.TryGetWorld(out var world))
+                return;
+            if (!GroundCombatContext.TryGetSelectedUnit(world, out var unit) || unit == null)
+            {
+                Print(Loc.T("No unit selected"));
+                return;
+            }
+            RestoreCommand.ApplyRestoreSoldier(_host!, unit, "health");
+        }
+
         private void ApplyTargetAction()
         {
             switch (_targetAction)
@@ -109,7 +123,8 @@ namespace DevConsole.Runtime.UI
                     RunCommand("kill");
                     break;
                 case TargetAction.Restore:
-                    RunCommand("restore all");
+                    // Health only (and stun, bleeding): "restore all" would also refill time units.
+                    RunCommand("restore health");
                     break;
                 case TargetAction.Teleport:
                     RunCommand("teleport");
@@ -159,6 +174,8 @@ namespace DevConsole.Runtime.UI
                 Defer(() => RunCommand("killall"));
             if (GUILayout.Button(Loc.T("Reload the selected unit"), s.Button))
                 Defer(() => RunCommand("reload"));
+            if (GUILayout.Button(Loc.T("Heal the selected unit"), s.Button))
+                Defer(HealSelectedUnit);
             if (GUILayout.Button(_xrayOn ? Loc.T("X-ray: on") : Loc.T("X-ray: off"), _xrayOn ? s.AccentButton : s.Button))
                 Defer(() => RunCommand("xray"));
             GUILayout.FlexibleSpace();

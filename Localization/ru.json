@@ -245,5 +245,9 @@
   "{0} is reserved, pick another key": "{0} зарезервирована, выберите другую клавишу",
   "This shortcut needs Alt or Ctrl, so typing in a text field does not trigger it": "Этому сочетанию нужен Alt или Ctrl, чтобы оно не срабатывало при вводе текста",
   "{0} is used to edit text, pick another key": "{0} используется для редактирования текста, выберите другую клавишу",
-  "{0} is already used by another shortcut": "{0} уже используется другим сочетанием"
+  "{0} is already used by another shortcut": "{0} уже используется другим сочетанием",
+  "Heal the selected unit": "Вылечить выбранного бойца",
+  "No unit selected": "Боец не выбран",
+  "{0} is a key of the game's cheat mode, pick another key": "{0} — клавиша чит-режима игры, выберите другую клавишу",
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Клавиши чит-режима игры ({0}) не принимаются, чтобы его читы работали и при открытой панели."
 }

@@ -245,5 +245,9 @@
   "{0} is reserved, pick another key": "{0} est réservé, choisis une autre touche",
   "This shortcut needs Alt or Ctrl, so typing in a text field does not trigger it": "Ce raccourci demande Alt ou Ctrl, pour ne pas se déclencher pendant la saisie d'un texte",
   "{0} is used to edit text, pick another key": "{0} sert à éditer du texte, choisis une autre touche",
-  "{0} is already used by another shortcut": "{0} est déjà utilisé par un autre raccourci"
+  "{0} is already used by another shortcut": "{0} est déjà utilisé par un autre raccourci",
+  "Heal the selected unit": "Soigner l'unité sélectionnée",
+  "No unit selected": "Aucune unité sélectionnée",
+  "{0} is a key of the game's cheat mode, pick another key": "{0} est une touche du mode triche du jeu, choisis une autre touche",
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Les touches du mode triche du jeu ({0}) sont refusées, pour que ses triches restent utilisables pendant que ce panneau est ouvert."
 }

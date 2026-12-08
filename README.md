@@ -22,8 +22,8 @@ Press **Alt+H** (or type `gui`) to open the graphical panel: a movable window wi
 - **Soldiers** / **Aircraft** - team table with state (injured, medical bay, damaged, refuelling), health/hull and fuel gauges, filters (search, personnel kind from the rank, state, base and loadout profile drop-downs), click a column header to sort; check boxes and bulk actions (heal or repair the selection or everyone who needs it, main stats for the selection). A name opens the unit sheet: -5/-1/+1/+5 buttons or a typed value per stat, and restore buttons. *Aircraft* also adds a new aircraft of any type to a free hangar. In the Geoscape, healing sets health to full and clears injuries, so the game releases the soldier from the medical bay
 - **Panic** - panic per region with a bar, *Add* / *Remove* per region or for all regions
 - **Items** - any campaign item, by category (weapons, ammo, armour...) and search, with *In stock only*; items the base holds come first; stock in the chosen base, *Add* / *Remove*, pages of 60, click a column header to sort
-- **Combat** - stun or kill all aliens, reload, X-ray toggle; targeted actions (stun, kill, heal, teleport the selected unit, spawn an alien of a chosen species and rank) are armed with a button, then applied by hovering the target on the map and pressing **T** (unbound by the game, so camera keys keep working); **Esc** disarms
-- **Shortcuts** - change the console (Alt+G), panel (Alt+H) and target (T) shortcuts: click *Change*, then press the new combination; *Default* and *Reset all* restore them. They are saved in `hotkeys.json` in the mod folder
+- **Combat** - stun or kill all aliens, reload or heal the selected unit, X-ray toggle; targeted actions (stun, kill, heal, teleport the selected unit, spawn an alien of a chosen species and rank) are armed with a button, then applied by hovering the target on the map and pressing **Z** (read nowhere by the game, so camera keys and the game's own cheat keys keep working); **Esc** disarms. Healing restores health, clears stun and stops bleeding, without refilling time units
+- **Shortcuts** - change the console (Alt+G), panel (Alt+H) and target (Z) shortcuts; keys of the game's cheat mode are refused, so its cheats keep working: click *Change*, then press the new combination; *Default* and *Reset all* restore them. They are saved in `hotkeys.json` in the mod folder
 - Base pickers are drop-downs, so any number of bases fits
 
 Every panel action is also written to the console log. While the console or a panel text field has focus, the game's keyboard shortcuts are muted, and clicks or mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the panel (button, Alt+H, Esc, `gui`) releases all of that at once. The game never receives the key of a Dev Console shortcut: with the game's debug UI on, the H of Alt+H would otherwise also open the game's debug panel.
@@ -66,7 +66,7 @@ The console will print candidates when there are multiple matches. Rank prefixes
 - `kill` - kill the combatant under the mouse cursor
 - `killall` - kill every conscious alien on the map
 - `reload` - refill the selected unit magazine to its maximum
-- `restore <stat|all>` - restore stats for the combatant under the mouse cursor (eg. `restore health`); `restore ?` lists stats
+- `restore <stat|all>` - restore stats for the combatant under the mouse cursor (eg. `restore health`, which also clears stun and bleeding); `restore ?` lists stats
 - `spawn [species [rank]]` - spawn an alien on the tile under the mouse cursor; with no arg, copies from an alien on the map; `spawn ?` lists species, `spawn <species> ?` lists ranks
 - `teleport` - move the selected unit to the tile under the mouse cursor (LoS/cover update on next move or turn)
 - `xray` - toggle X-ray vision on enemy silhouettes (does not lift fog of war)

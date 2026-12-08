@@ -117,7 +117,13 @@ namespace DevConsole.Runtime.Commands
                 if (hpExists)
                 {
                     StrategyContext.ZeroStat(target, typeof(Stun), out var stunChanged);
-                    if (hpChanged || stunChanged)
+                    // Ground combat: a bleeding wound would take the health back every turn.
+                    StrategyContext.ZeroStat(
+                        target,
+                        typeof(Xenonauts.GroundCombat.Mechanics.Afflictions.Bleeding.BleedWounds),
+                        out var bleedChanged
+                    );
+                    if (hpChanged || stunChanged || bleedChanged)
                         applied.Add("health");
                     else
                         noop.Add("health");

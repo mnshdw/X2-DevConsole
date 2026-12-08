@@ -245,5 +245,9 @@
   "{0} is reserved, pick another key": "{0} 已被保留，請選擇其他按鍵",
   "This shortcut needs Alt or Ctrl, so typing in a text field does not trigger it": "此快捷鍵需要 Alt 或 Ctrl，以免在輸入文字時觸發",
   "{0} is used to edit text, pick another key": "{0} 用於編輯文字，請選擇其他按鍵",
-  "{0} is already used by another shortcut": "{0} 已被其他快捷鍵使用"
+  "{0} is already used by another shortcut": "{0} 已被其他快捷鍵使用",
+  "Heal the selected unit": "治療所選單位",
+  "No unit selected": "未選擇單位",
+  "{0} is a key of the game's cheat mode, pick another key": "{0} 是遊戲作弊模式的按鍵，請選擇其他按鍵",
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "遊戲作弊模式的按鍵（{0}）不可使用，以便在此面板開啟時作弊仍可使用。"
 }
