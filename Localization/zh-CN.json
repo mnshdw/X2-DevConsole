@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "显示 {0} / {1}。点击列标题排序，点击名称打开档案。",
   "Back to the list": "返回列表",
   "Stats": "属性",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "按钮用于增减点数。输入框会应用输入的数值（例如 10 或 -10）。",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "按钮用于增减点数。“添加”加上输入的数值（例如 10 或 -10）；“设定”把属性直接设为该数值（例如 80）。",
   "Repair": "维修",
   "Refuel": "加油",
   "Restore all": "全部恢复",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "治疗所选单位",
   "No unit selected": "未选择单位",
   "{0} is a key of the game's cheat mode, pick another key": "{0} 是游戏作弊模式的按键，请选择其他按键",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "游戏作弊模式的按键（{0}）不可使用，以便在此面板打开时作弊仍可使用。"
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "游戏作弊模式的按键（{0}）不可使用，以便在此面板打开时作弊仍可使用。",
+  "Set": "设定",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›：按列表顺序切换到上一个或下一个（士兵按基地分组）。",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "设定：“{0}”不是正整数（例如 80）",
+  "Stats ({0}) set to {1}: {2}": "属性（{0}）设为 {1}：{2}",
+  "Main stats set to {0} for {1} soldier(s)": "主要属性设为 {0}：{1} 名士兵"
 }

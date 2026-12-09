@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "{0} exibidos de {1}. Clique no título de uma coluna para ordenar e em um nome para abrir a ficha.",
   "Back to the list": "Voltar à lista",
   "Stats": "Atributos",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "Os botões adicionam ou removem pontos. O campo aplica o valor digitado (ex.: 10 ou -10).",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "Os botões adicionam ou removem pontos. Adicionar soma o valor digitado (ex.: 10 ou -10); Definir dá ao atributo exatamente esse valor (ex.: 80).",
   "Repair": "Reparar",
   "Refuel": "Reabastecer",
   "Restore all": "Restaurar tudo",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "Curar a unidade selecionada",
   "No unit selected": "Nenhuma unidade selecionada",
   "{0} is a key of the game's cheat mode, pick another key": "{0} é uma tecla do modo de trapaça do jogo, escolha outra tecla",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "As teclas do modo de trapaça do jogo ({0}) são recusadas, para que as trapaças continuem funcionando com este painel aberto."
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "As teclas do modo de trapaça do jogo ({0}) são recusadas, para que as trapaças continuem funcionando com este painel aberto.",
+  "Set": "Definir",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: anterior ou próximo na ordem da lista (soldados base por base).",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "Definir: \"{0}\" não é um número inteiro positivo (ex.: 80)",
+  "Stats ({0}) set to {1}: {2}": "Atributos ({0}) definidos como {1}: {2}",
+  "Main stats set to {0} for {1} soldier(s)": "Atributos principais definidos como {0} para {1} soldado(s)"
 }

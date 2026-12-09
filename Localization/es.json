@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "{0} mostrados de {1}. Haz clic en el título de una columna para ordenar y en un nombre para abrir la ficha.",
   "Back to the list": "Volver a la lista",
   "Stats": "Estadísticas",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "Los botones suman o restan puntos. El campo aplica el valor escrito (p. ej., 10 o -10).",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "Los botones suman o restan puntos. Añadir suma el valor escrito (p. ej., 10 o -10); Fijar da a la estadística exactamente ese valor (p. ej., 80).",
   "Repair": "Reparar",
   "Refuel": "Repostar",
   "Restore all": "Restaurar todo",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "Curar la unidad seleccionada",
   "No unit selected": "No hay ninguna unidad seleccionada",
   "{0} is a key of the game's cheat mode, pick another key": "{0} es una tecla del modo trucos del juego, elige otra tecla",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Las teclas del modo trucos del juego ({0}) se rechazan, para que sus trucos sigan funcionando con este panel abierto."
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Las teclas del modo trucos del juego ({0}) se rechazan, para que sus trucos sigan funcionando con este panel abierto.",
+  "Set": "Fijar",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: anterior o siguiente en el orden de la lista (soldados base por base).",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "Fijar: «{0}» no es un número entero positivo (p. ej., 80)",
+  "Stats ({0}) set to {1}: {2}": "Estadísticas ({0}) fijadas en {1}: {2}",
+  "Main stats set to {0} for {1} soldier(s)": "Estadísticas principales fijadas en {0} para {1} soldado(s)"
 }

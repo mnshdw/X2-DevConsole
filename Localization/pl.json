@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "Pokazano {0} z {1}. Kliknij tytuł kolumny, aby sortować, a nazwę, aby otworzyć kartę.",
   "Back to the list": "Powrót do listy",
   "Stats": "Statystyki",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "Przyciski dodają lub odejmują punkty. Pole stosuje wpisaną wartość (np. 10 lub -10).",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "Przyciski dodają lub odejmują punkty. Dodaj dodaje wpisaną wartość (np. 10 lub -10); Ustaw nadaje statystyce dokładnie tę wartość (np. 80).",
   "Repair": "Napraw",
   "Refuel": "Zatankuj",
   "Restore all": "Przywróć wszystko",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "Ulecz wybraną jednostkę",
   "No unit selected": "Nie wybrano jednostki",
   "{0} is a key of the game's cheat mode, pick another key": "{0} to klawisz trybu kodów gry, wybierz inny klawisz",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Klawisze trybu kodów gry ({0}) są odrzucane, aby jej kody działały także przy otwartym panelu."
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Klawisze trybu kodów gry ({0}) są odrzucane, aby jej kody działały także przy otwartym panelu.",
+  "Set": "Ustaw",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: poprzedni lub następny w kolejności listy (żołnierze baza po bazie).",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "Ustaw: „{0}” nie jest dodatnią liczbą całkowitą (np. 80)",
+  "Stats ({0}) set to {1}: {2}": "Statystyki ({0}) ustawione na {1}: {2}",
+  "Main stats set to {0} for {1} soldier(s)": "Główne statystyki ustawione na {0} dla {1} żołnierzy"
 }

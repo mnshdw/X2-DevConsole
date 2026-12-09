@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "{1}개 중 {0}개 표시. 열 제목을 클릭하면 정렬되고, 이름을 클릭하면 상세 정보가 열립니다.",
   "Back to the list": "목록으로 돌아가기",
   "Stats": "능력치",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "버튼으로 포인트를 더하거나 뺍니다. 입력란은 입력한 값을 적용합니다(예: 10 또는 -10).",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "버튼으로 포인트를 더하거나 뺍니다. 추가는 입력한 값을 더하고(예: 10 또는 -10), 설정은 능력치를 정확히 그 값으로 맞춥니다(예: 80).",
   "Repair": "수리",
   "Refuel": "급유",
   "Restore all": "모두 회복",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "선택한 유닛 치료",
   "No unit selected": "선택한 유닛이 없습니다",
   "{0} is a key of the game's cheat mode, pick another key": "{0} 키는 게임 치트 모드의 키입니다. 다른 키를 고르세요",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "게임 치트 모드의 키({0})는 쓸 수 없습니다. 이 패널이 열려 있어도 치트를 계속 쓸 수 있게 하기 위해서입니다."
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "게임 치트 모드의 키({0})는 쓸 수 없습니다. 이 패널이 열려 있어도 치트를 계속 쓸 수 있게 하기 위해서입니다.",
+  "Set": "설정",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: 목록 순서에서 이전 또는 다음(병사는 기지별).",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "설정: \"{0}\"은(는) 양의 정수가 아닙니다(예: 80)",
+  "Stats ({0}) set to {1}: {2}": "능력치({0})를 {1}(으)로 설정: {2}",
+  "Main stats set to {0} for {1} soldier(s)": "주요 능력치를 {0}(으)로 설정: 병사 {1}명"
 }

@@ -150,6 +150,19 @@ namespace DevConsole.Runtime.Commands
             return true;
         }
 
+        // Gives one stat entry the value target, as the stat sheet shows it: applies the
+        // difference with the current value through ApplyEntry, so every linked component
+        // (eg. health's ceiling and stun) moves with it. Returns false when the target lacks the
+        // stat. The game may cap the result (shown then differs from target).
+        public static bool SetEntry(Entity target, StatEntry entry, int value, out float? shown)
+        {
+            shown = StrategyContext.ReadStat(target, entry.ReadType, entry.ReadMaximum);
+            if (shown == null)
+                return false;
+            var delta = (int)Math.Round(value - shown.Value);
+            return delta == 0 || ApplyEntry(target, entry, delta, out shown);
+        }
+
         private delegate bool TryFindStat(string name, out StatEntry entry);
 
         private static void ListStats(DevConsoleHost host)

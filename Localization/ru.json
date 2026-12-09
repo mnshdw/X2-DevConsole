@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "Показано {0} из {1}. Нажмите на заголовок столбца для сортировки, на имя — чтобы открыть досье.",
   "Back to the list": "Назад к списку",
   "Stats": "Характеристики",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "Кнопки добавляют или убирают очки. Поле применяет введённое значение (например, 10 или -10).",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "Кнопки добавляют или убирают очки. «Добавить» прибавляет введённое значение (например, 10 или -10); «Задать» ставит характеристике ровно это значение (например, 80).",
   "Repair": "Отремонтировать",
   "Refuel": "Заправить",
   "Restore all": "Восстановить всё",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "Вылечить выбранного бойца",
   "No unit selected": "Боец не выбран",
   "{0} is a key of the game's cheat mode, pick another key": "{0} — клавиша чит-режима игры, выберите другую клавишу",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Клавиши чит-режима игры ({0}) не принимаются, чтобы его читы работали и при открытой панели."
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Клавиши чит-режима игры ({0}) не принимаются, чтобы его читы работали и при открытой панели.",
+  "Set": "Задать",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: предыдущий или следующий в порядке списка (солдаты по базам).",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "Задать: «{0}» — не целое положительное число (например, 80)",
+  "Stats ({0}) set to {1}: {2}": "Характеристики ({0}) заданы на {1}: {2}",
+  "Main stats set to {0} for {1} soldier(s)": "Основные характеристики заданы на {0} для {1} солдат"
 }

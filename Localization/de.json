@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "{0} von {1} angezeigt. Spaltentitel anklicken zum Sortieren, einen Namen zum Öffnen der Akte.",
   "Back to the list": "Zurück zur Liste",
   "Stats": "Werte",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "Die Schaltflächen fügen Punkte hinzu oder ziehen sie ab. Das Feld wendet den eingegebenen Wert an (z. B. 10 oder -10).",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "Die Schaltflächen fügen Punkte hinzu oder ziehen sie ab. Hinzufügen addiert den eingegebenen Wert (z. B. 10 oder -10); Setzen gibt dem Wert genau diese Zahl (z. B. 80).",
   "Repair": "Reparieren",
   "Refuel": "Betanken",
   "Restore all": "Alles wiederherstellen",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "Ausgewählte Einheit heilen",
   "No unit selected": "Keine Einheit ausgewählt",
   "{0} is a key of the game's cheat mode, pick another key": "{0} ist eine Taste des Cheat-Modus des Spiels, bitte eine andere Taste wählen",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Tasten des Cheat-Modus des Spiels ({0}) werden abgelehnt, damit seine Cheats bei geöffnetem Fenster weiter funktionieren."
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Tasten des Cheat-Modus des Spiels ({0}) werden abgelehnt, damit seine Cheats bei geöffnetem Fenster weiter funktionieren.",
+  "Set": "Setzen",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: vorheriger oder nächster in der Reihenfolge der Liste (Soldaten Basis für Basis).",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "Setzen: „{0}“ ist keine positive ganze Zahl (z. B. 80)",
+  "Stats ({0}) set to {1}: {2}": "Werte ({0}) auf {1} gesetzt: {2}",
+  "Main stats set to {0} for {1} soldier(s)": "Hauptwerte auf {0} gesetzt für {1} Soldat(en)"
 }

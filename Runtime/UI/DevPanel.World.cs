@@ -349,7 +349,8 @@ namespace DevConsole.Runtime.UI
             {
                 GUILayout.BeginHorizontal(s.Row);
                 GUILayout.Label(row.Name, IsInStock(row.Stock) ? s.Label : s.MutedLabel, GUILayout.Width(260));
-                GUILayout.Label(row.Item.Id, s.MutedLabel, GUILayout.Width(250));
+                var id = row.Item.IsStrategy || row.Item.Screen.Length == 0 ? row.Item.Id : $"{row.Item.Id} [{row.Item.Screen}]";
+                GUILayout.Label(id, s.MutedLabel, GUILayout.Width(250));
                 GUILayout.Label(FormatStock(row.Stock), s.Value, GUILayout.Width(80));
                 GUILayout.FlexibleSpace();
                 var item = row.Item;

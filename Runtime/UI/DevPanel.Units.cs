@@ -62,15 +62,52 @@ namespace DevConsole.Runtime.UI
             ["Pilot"] = ("Pilot", 0),
         };
 
-        // Personnel kind from the rank; anything else is a soldier.
+        // Fallback personnel kind from the rank, for an actor without the components KindOf reads;
+        // anything else is a soldier.
         private static readonly Dictionary<string, string> KindByRank = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Engineer"] = "Engineers",
             ["Scientist"] = "Scientists",
             ["Pilot"] = "Pilots",
+            ["sentrygun"] = VehicleKind,
+            ["mars"] = VehicleKind,
+            ["ares"] = VehicleKind,
         };
 
         private const string SoldierKind = "Soldiers";
+        private const string VehicleKind = "Vehicles";
+
+        // The game's own classification: sentry guns, MARS and ARES carry the mechanical
+        // assignment state machine (and a "Soldier" division); scientists and engineers have the
+        // "civilian" rank, so only their division tells them apart.
+        private static string KindOf(Entity entity, string rank)
+        {
+            try
+            {
+                if (entity.Has<MechanicalActorAssignmentStateMachineComponent>())
+                    return VehicleKind;
+                if (entity.Has<DivisionTypeComponent>())
+                {
+                    switch (entity.Get<DivisionTypeComponent>().value)
+                    {
+                        case DivisionTypeComponent.Type.Scientist:
+                            return "Scientists";
+                        case DivisionTypeComponent.Type.Engineer:
+                            return "Engineers";
+                        case DivisionTypeComponent.Type.Pilot:
+                            return "Pilots";
+                        case DivisionTypeComponent.Type.Soldier:
+                        case DivisionTypeComponent.Type.Officer:
+                            return SoldierKind;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warn($"{LogPrefix} panel personnel kind failed: {ex.Message}");
+            }
+            return KindByRank.TryGetValue(rank, out var kind) ? kind : SoldierKind;
+        }
 
         // Sort columns.
         private const int ColName = 0, ColProfile = 1, ColRank = 2, ColBase = 3, ColHealth = 4, ColAccuracy = 5, ColState = 6;
@@ -113,6 +150,7 @@ namespace DevConsole.Runtime.UI
 
         private readonly List<UnitRow> _units = new();
         private readonly List<UnitRow> _visibleUnits = new();
+        private readonly List<Entity> _navUnits = new();
         private readonly List<StatRow> _stats = new();
         private readonly List<string> _roles = new();
         private readonly List<string> _kinds = new();
@@ -172,7 +210,7 @@ namespace DevConsole.Runtime.UI
                     var rank = entity.HasRank() ? RankKey(entity.Rank().value) : "";
                     row.Rank = RankLabels.TryGetValue(rank, out var label) ? label.Label : rank;
                     row.RankOrder = RankLabels.TryGetValue(rank, out label) ? label.Order : 0;
-                    row.Kind = KindByRank.TryGetValue(rank, out var kind) ? kind : SoldierKind;
+                    row.Kind = KindOf(entity, rank);
                     row.Base = bases.TryGetValue(entity, out var baseName) ? baseName : "";
                 }
                 _units.Add(row);
@@ -181,7 +219,12 @@ namespace DevConsole.Runtime.UI
             if (!aircraft)
             {
                 _kinds.Clear();
-                _kinds.AddRange(_units.Select(u => u.Kind).Distinct().OrderBy(k => k == SoldierKind ? "" : k));
+                var kindOrder = new[] { SoldierKind, VehicleKind, "Scientists", "Engineers", "Pilots" };
+                _kinds.AddRange(
+                    _units.Select(u => u.Kind).Distinct()
+                        .OrderBy(k => Array.IndexOf(kindOrder, k) is var i && i >= 0 ? i : int.MaxValue)
+                        .ThenBy(k => k, StringComparer.Ordinal)
+                );
                 if (_soldierFilters.Kind.Length > 0 && !_kinds.Contains(_soldierFilters.Kind))
                     _soldierFilters.Kind = "";
                 _roles.Clear();
@@ -395,7 +438,9 @@ namespace DevConsole.Runtime.UI
             var s = _s!;
             var checkedSet = aircraft ? _checkedAircraft : _checkedSoldiers;
             var needCare = _units.Where(u => u.Care != UnitCare.Care.Fine).Select(u => u.Entity).ToList();
-            var selection = _units.Where(u => checkedSet.Contains(u.Entity)).Select(u => u.Entity).ToList();
+            // Only checked rows the filters show: a row hidden by a filter (eg. a scientist under
+            // "Soldiers") is never changed by a bulk action, even if it was checked before.
+            var selection = _visibleUnits.Where(u => checkedSet.Contains(u.Entity)).Select(u => u.Entity).ToList();
             var visible = _visibleUnits.Select(u => u.Entity).ToList();
 
             GUILayout.Space(4);
@@ -420,10 +465,15 @@ namespace DevConsole.Runtime.UI
                 GUILayout.Space(16);
                 GUILayout.Label(Loc.T("Main stats"), s.Label, GUILayout.Width(125));
                 _bulkStatsInput = GUILayout.TextField(_bulkStatsInput, 6, s.Field, GUILayout.Width(60));
-                if (GUILayout.Button(Loc.T("Apply"), s.Button) && selection.Count > 0)
+                if (GUILayout.Button(Loc.T("Add"), s.Button, GUILayout.Width(80)) && selection.Count > 0)
                 {
                     var raw = _bulkStatsInput;
                     Defer(() => ApplyBulkStats(selection, raw));
+                }
+                if (GUILayout.Button(Loc.T("Set"), s.Button, GUILayout.Width(80)) && selection.Count > 0)
+                {
+                    var raw = _bulkStatsInput;
+                    Defer(() => SetStatsFromText(selection, MainStatEntries(), raw));
                 }
             }
             GUILayout.FlexibleSpace();
@@ -522,14 +572,61 @@ namespace DevConsole.Runtime.UI
                 _ => $"<color=#6ccf85>{Loc.T(unit.Status)}</color>",
             };
 
+        // Order of the ‹ › buttons on a sheet: the list as filtered and sorted, grouped by base in
+        // the order of the base picker, so the next soldier stays in the same base until its last
+        // one. A unit hidden by the filters navigates through the whole team instead.
+        private void BuildNavOrder(Entity current, bool aircraft)
+        {
+            BuildVisibleUnits(aircraft);
+            var rows = _visibleUnits.Any(u => u.Entity == current) ? _visibleUnits : _units;
+            int BaseOrder(UnitRow u)
+            {
+                var i = u.Base.Length > 0 ? _baseNames.IndexOf(u.Base) : -1;
+                return i >= 0 ? i : int.MaxValue;
+            }
+            _navUnits.Clear();
+            // OrderBy is stable: inside a base the list's own order is kept.
+            _navUnits.AddRange(rows.OrderBy(u => aircraft ? 0 : BaseOrder(u)).Select(u => u.Entity));
+        }
+
+        private void DrawUnitNav(Entity unit, bool aircraft)
+        {
+            var s = _s!;
+            var index = _navUnits.IndexOf(unit);
+            var count = _navUnits.Count;
+            GUI.enabled = count > 1;
+            if (GUILayout.Button("‹", s.Button, GUILayout.Width(34)))
+            {
+                var prev = _navUnits[index <= 0 ? count - 1 : index - 1];
+                Defer(() => OpenDetail(prev, aircraft));
+            }
+            GUI.enabled = true;
+            GUILayout.Label(_selectedUnitName, s.Title);
+            GUI.enabled = count > 1;
+            if (GUILayout.Button("›", s.Button, GUILayout.Width(34)))
+            {
+                var next = _navUnits[index < 0 || index >= count - 1 ? 0 : index + 1];
+                Defer(() => OpenDetail(next, aircraft));
+            }
+            GUI.enabled = true;
+            GUILayout.Space(8);
+            var row = _units.FirstOrDefault(u => u.Entity == unit);
+            var where = !aircraft && row != null && row.Base.Length > 0 ? row.Base + " · " : "";
+            if (index >= 0)
+                GUILayout.Label($"{where}{index + 1}/{count}", s.MutedLabel);
+        }
+
         private void DrawUnitDetail(Entity unit, bool aircraft)
         {
             var s = _s!;
+            if (Event.current.type == EventType.Layout)
+                BuildNavOrder(unit, aircraft);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("← " + Loc.T("Back to the list"), s.Button))
                 Defer(() => CloseDetail(aircraft));
             GUILayout.Space(12);
-            GUILayout.Label(_selectedUnitName, s.Title);
+            DrawUnitNav(unit, aircraft);
+            GUILayout.Space(8);
             GUILayout.Label(Loc.T(_selectedUnitStatus), s.MutedLabel);
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
@@ -542,9 +639,10 @@ namespace DevConsole.Runtime.UI
                 DrawAllStatsRow(unit);
             GUILayout.EndScrollView();
             GUILayout.Label(
-                Loc.T("The buttons add or remove points. The field applies the typed value (eg. 10 or -10)."),
+                Loc.T("The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80)."),
                 s.MutedLabel
             );
+            GUILayout.Label(Loc.T("‹ ›: previous or next in the list order (soldiers base by base)."), s.MutedLabel);
         }
 
         private void OpenDetail(Entity target, bool aircraft)
@@ -600,11 +698,16 @@ namespace DevConsole.Runtime.UI
             _statInputs.TryGetValue(row.Entry.Name, out var input);
             input = GUILayout.TextField(input ?? "", 6, s.Field, GUILayout.Width(60));
             _statInputs[row.Entry.Name] = input;
-            if (GUILayout.Button("OK", s.AccentButton, GUILayout.Width(44)))
+            var entries = new[] { row.Entry };
+            if (GUILayout.Button(Loc.T("Add"), s.Button, GUILayout.Width(80)))
             {
                 var raw = input;
-                var entry = row.Entry;
-                Defer(() => ApplyStatsFromText(unit, new[] { entry }, raw));
+                Defer(() => ApplyStatsFromText(unit, entries, raw));
+            }
+            if (GUILayout.Button(Loc.T("Set"), s.AccentButton, GUILayout.Width(80)))
+            {
+                var raw = input;
+                Defer(() => SetStatsFromText(new List<Entity> { unit }, entries, raw));
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
@@ -618,11 +721,16 @@ namespace DevConsole.Runtime.UI
             GUILayout.Label(Loc.T("All main stats"), s.Label, GUILayout.Width(225));
             GUILayout.Space(10);
             _allStatsInput = GUILayout.TextField(_allStatsInput, 6, s.Field, GUILayout.Width(60));
-            if (GUILayout.Button(Loc.T("Apply"), s.AccentButton))
+            var entries = MainStatEntries();
+            if (GUILayout.Button(Loc.T("Add"), s.Button, GUILayout.Width(80)))
             {
                 var raw = _allStatsInput;
-                var entries = MainStatEntries();
                 Defer(() => ApplyStatsFromText(unit, entries, raw));
+            }
+            if (GUILayout.Button(Loc.T("Set"), s.AccentButton, GUILayout.Width(80)))
+            {
+                var raw = _allStatsInput;
+                Defer(() => SetStatsFromText(new List<Entity> { unit }, entries, raw));
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
@@ -738,6 +846,41 @@ namespace DevConsole.Runtime.UI
                 return;
             }
             ApplyStats(unit, entries, delta);
+        }
+
+        // "Set": every stat in entries gets exactly the typed value, whatever it was before.
+        private void SetStatsFromText(List<Entity> units, StatEntry[] entries, string raw)
+        {
+            if (!Args.TryParseInt((raw ?? "").Trim(), out var value) || value < 1)
+            {
+                Print(Loc.T("Set: \"{0}\" is not a positive whole number (eg. 80)", raw));
+                return;
+            }
+            BuiltinCommands.WarnOnce(_host!);
+            var count = 0;
+            foreach (var unit in units)
+            {
+                if (!unit.IsAlive())
+                    continue;
+                var applied = new List<string>();
+                foreach (var entry in entries)
+                {
+                    if (StatCommand.SetEntry(unit, entry, value, out var shown))
+                        applied.Add($"{StatLabel(entry.Name)} = {(shown.HasValue ? shown.Value.ToString("0") : "?")}");
+                }
+                if (applied.Count == 0)
+                    continue;
+                count++;
+                var name = unit.HasName() ? unit.Name().value : unit.ToString();
+                // One line per soldier for a single sheet; a summary for a bulk selection.
+                if (units.Count == 1)
+                    Print(Loc.T("Stats ({0}) set to {1}: {2}", name, value, string.Join(", ", applied)));
+                Log.Info($"{LogPrefix} panel stat set name={name} value={value} applied=[{string.Join(", ", applied)}]");
+            }
+            if (units.Count != 1)
+                Print(Loc.T("Main stats set to {0} for {1} soldier(s)", value, count));
+            else if (count == 0)
+                Print(Loc.T("Stats ({0}): no stat changed", units[0].HasName() ? units[0].Name().value : units[0].ToString()));
         }
 
         private void ApplyStats(Entity unit, StatEntry[] entries, int delta)

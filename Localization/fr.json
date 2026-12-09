@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "{0} affiché(s) sur {1}. Clique sur un titre de colonne pour trier, sur un nom pour ouvrir la fiche.",
   "Back to the list": "Retour à la liste",
   "Stats": "Statistiques",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "Les boutons ajoutent ou retirent des points. Le champ applique la valeur saisie (ex. 10 ou -10).",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "Les boutons ajoutent ou retirent des points. Ajouter ajoute la valeur saisie (ex. 10 ou -10) ; Fixer donne exactement cette valeur à la stat (ex. 80).",
   "Repair": "Réparer",
   "Refuel": "Faire le plein",
   "Restore all": "Tout restaurer",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "Soigner l'unité sélectionnée",
   "No unit selected": "Aucune unité sélectionnée",
   "{0} is a key of the game's cheat mode, pick another key": "{0} est une touche du mode triche du jeu, choisis une autre touche",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Les touches du mode triche du jeu ({0}) sont refusées, pour que ses triches restent utilisables pendant que ce panneau est ouvert."
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "Les touches du mode triche du jeu ({0}) sont refusées, pour que ses triches restent utilisables pendant que ce panneau est ouvert.",
+  "Set": "Fixer",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ › : précédent ou suivant dans l'ordre de la liste (soldats base par base).",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "Fixer : « {0} » n'est pas un nombre entier positif (ex. 80)",
+  "Stats ({0}) set to {1}: {2}": "Stats ({0}) fixées à {1} : {2}",
+  "Main stats set to {0} for {1} soldier(s)": "Stats principales fixées à {0} pour {1} soldat(s)"
 }

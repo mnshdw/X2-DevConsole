@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "{1} 件中 {0} 件を表示。列の見出しをクリックで並べ替え、名前をクリックで詳細を開きます。",
   "Back to the list": "一覧に戻る",
   "Stats": "能力値",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "ボタンでポイントを増減します。入力欄は入力した値を適用します (例: 10 または -10)。",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "ボタンでポイントを増減します。「追加」は入力した値を加算し (例: 10 または -10)、「設定」は能力値をちょうどその値にします (例: 80)。",
   "Repair": "修理",
   "Refuel": "給油",
   "Restore all": "すべて回復",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "選択中のユニットを治療",
   "No unit selected": "ユニットが選択されていません",
   "{0} is a key of the game's cheat mode, pick another key": "{0} はゲームのチートモードのキーです。別のキーを選んでください",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "ゲームのチートモードのキー（{0}）は使えません。このパネルを開いている間もチートが使えるようにするためです。"
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "ゲームのチートモードのキー（{0}）は使えません。このパネルを開いている間もチートが使えるようにするためです。",
+  "Set": "設定",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: リストの順で前または次へ (兵士は基地ごと)。",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "設定: 「{0}」は正の整数ではありません (例: 80)",
+  "Stats ({0}) set to {1}: {2}": "能力値 ({0}) を {1} に設定: {2}",
+  "Main stats set to {0} for {1} soldier(s)": "主要能力値を {0} に設定: 兵士 {1} 人"
 }

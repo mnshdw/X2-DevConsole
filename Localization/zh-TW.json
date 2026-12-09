@@ -123,7 +123,7 @@
   "{0} shown out of {1}. Click a column title to sort, a name to open the sheet.": "顯示 {0} / {1}。點擊欄標題排序，點擊名稱開啟檔案。",
   "Back to the list": "返回清單",
   "Stats": "屬性",
-  "The buttons add or remove points. The field applies the typed value (eg. 10 or -10).": "按鈕用於增減點數。輸入框會套用輸入的數值（例如 10 或 -10）。",
+  "The buttons add or remove points. Add adds the typed value (eg. 10 or -10); Set gives the stat exactly that value (eg. 80).": "按鈕用於增減點數。「新增」加上輸入的數值（例如 10 或 -10）；「設定」把屬性直接設為該數值（例如 80）。",
   "Repair": "維修",
   "Refuel": "加油",
   "Restore all": "全部恢復",
@@ -249,5 +249,10 @@
   "Heal the selected unit": "治療所選單位",
   "No unit selected": "未選擇單位",
   "{0} is a key of the game's cheat mode, pick another key": "{0} 是遊戲作弊模式的按鍵，請選擇其他按鍵",
-  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "遊戲作弊模式的按鍵（{0}）不可使用，以便在此面板開啟時作弊仍可使用。"
+  "Keys of the game's cheat mode ({0}) are refused, so its cheats keep working while this panel is open.": "遊戲作弊模式的按鍵（{0}）不可使用，以便在此面板開啟時作弊仍可使用。",
+  "Set": "設定",
+  "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›：依清單順序切換到上一個或下一個（士兵依基地分組）。",
+  "Set: \"{0}\" is not a positive whole number (eg. 80)": "設定：「{0}」不是正整數（例如 80）",
+  "Stats ({0}) set to {1}: {2}": "屬性（{0}）設為 {1}：{2}",
+  "Main stats set to {0} for {1} soldier(s)": "主要屬性設為 {0}：{1} 名士兵"
 }

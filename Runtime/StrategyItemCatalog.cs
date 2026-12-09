@@ -20,7 +20,30 @@ namespace DevConsole.Runtime
             public string Path = "";
             public string Id = "";
             public string Name = "";
-            public string Label => $"{Path} ({Name})";
+            // Screen code of the template's asset: "ST" for a Geoscape (strategy) template,
+            // "GC" for a ground combat one; empty when unknown.
+            public string Screen = "";
+            public bool IsStrategy => Screen == StrategyScreen;
+            public string Label => IsStrategy || Screen.Length == 0 ? $"{Path} ({Name})" : $"{Path} [{Screen}] ({Name})";
+        }
+
+        private const string StrategyScreen = "ST";
+
+        // AssetDescriptor's compressed format is "<screen code>-::-<relative path>", eg.
+        // "ST-::-item/weapon/laser_lmg_v2.json". The relative path alone is the same for the
+        // strategy and ground combat versions of an item.
+        private static string ScreenCode(Common.Content.Descriptors.AssetDescriptor? descriptor)
+        {
+            try
+            {
+                var compressed = descriptor?.GetCompressedFormat(false, true);
+                var end = compressed?.IndexOf("-::-", StringComparison.Ordinal) ?? -1;
+                return end > 0 ? compressed!.Substring(0, end) : "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
         }
 
         // Use the live campaign requisition, including mod items and campaign upgrades.
@@ -44,7 +67,8 @@ namespace DevConsole.Runtime
             {
                 var template = entry?.Get();
                 var reference = template?.Get<TemplateReferenceComponent>()?.value;
-                var path = reference?.GetAssetDescriptor()?.GetRelativePath();
+                var descriptor = reference?.GetAssetDescriptor();
+                var path = descriptor?.GetRelativePath();
                 if (reference == null || string.IsNullOrEmpty(path))
                     continue;
                 result.Add(new Item
@@ -53,6 +77,7 @@ namespace DevConsole.Runtime
                     Path = path!.Replace('\\', '/'),
                     Id = System.IO.Path.GetFileNameWithoutExtension(path),
                     Name = template!.Get<NameComponent>()?.value ?? "",
+                    Screen = ScreenCode(descriptor),
                 });
             }
             if (result.Count == 0)
@@ -65,10 +90,18 @@ namespace DevConsole.Runtime
             // RequisitionComponent.Get uses the first entry with this reference identity.
             // Multiple wrappers can name the same item differently (Captured/Stunned Wraith).
             // Use the game's comparer, not filenames, so distinct mod assets stay distinct.
-            return items
+            var distinct = items
                 .GroupBy(i => i.Reference, ReferenceIdentityEqualityComparer<Template>.Default)
                 .Select(group => group.First())
                 .ToList();
+            // The requisition also holds the ground combat version of many items (same relative
+            // path, "GC" screen). Base stores hold the strategy version, so when both exist only
+            // the strategy one is kept; an item that exists only in another screen stays.
+            var strategyPaths = new HashSet<string>(
+                distinct.Where(i => i.IsStrategy).Select(i => i.Path),
+                StringComparer.OrdinalIgnoreCase
+            );
+            return distinct.Where(i => i.IsStrategy || !strategyPaths.Contains(i.Path)).ToList();
         }
 
         public static List<Item> Find(List<Item> items, string query, bool exactFirst)

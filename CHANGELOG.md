@@ -12,9 +12,13 @@
   - Research / Engineering: projects by status with a filter, *Finish* per project, and
     *Finish everything* behind a second click.
   - Soldiers / Aircraft: sortable table with state, health or hull, fuel and accuracy; filters by
-    search, personnel kind, state, base and loadout profile; check boxes and bulk actions
-    (*Heal all injured*, *Repair and refuel all*, main stats for the selection); a unit sheet with
-    per-stat buttons and restore actions; adding an aircraft to a free hangar.
+    search, personnel kind (soldiers by default, vehicles such as sentry guns and MARS, scientists,
+    engineers, from the game's own division), state, base and loadout profile; check boxes and bulk actions
+    (*Heal all injured*, *Repair and refuel all*, main stats for the selection; a selection only
+    counts the checked units the filters show); a unit sheet with
+    per-stat buttons and restore actions, ‹ › buttons to the previous or next unit (soldiers base
+    by base, in the list order), and a typed value that is added (*Add*) or given exactly (*Set*,
+    eg. every main stat at 80, also for a selection); adding an aircraft to a free hangar.
   - Panic: panic per region, or all regions at once.
   - Items: every campaign item by category and search, *In stock only*, stock of the chosen base,
     sortable columns, pages of 60.
@@ -45,6 +49,9 @@
 - While the console or a panel text field has focus, game keyboard shortcuts are muted; clicks and
   mouse-wheel scrolls on the console or the panel no longer reach the game underneath. Closing the
   console or the panel releases all of it.
+- The item list (`item ?`, the panel's Items tab) no longer shows weapons and magazines
+  twice: the campaign also lists the ground combat version of these items, under the same path. Only the Geoscape version, the one base stores hold, is kept; an item that exists only as
+  a ground combat template is marked `[GC]`. `item add laser_lmg_v2` is no longer ambiguous.
 - `reload` refills the magazine of every weapon the unit carries, not only the active item, and
   says how many were refilled or already full.
 - Commands that target the unit under the cursor (`stun`, `kill`, `restore`, and the panel's
