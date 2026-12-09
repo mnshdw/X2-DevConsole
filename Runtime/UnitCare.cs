@@ -22,7 +22,8 @@ namespace DevConsole.Runtime
     // Statuses are English keys, translated by the panel (Loc.T) when drawn.
     //
     // Aircraft (RepairSystem): a damaged aircraft regains HitPoints every tock while grounded;
-    // fuel and armour refill the same way. Repairing is the existing `restore all`.
+    // fuel and armour refill the same way. Repairing is the existing `restore all`, except for an
+    // aircraft in replacement (see FinishReplacement).
     public static class UnitCare
     {
         public enum Care
@@ -120,12 +121,29 @@ namespace DevConsole.Runtime
             return changed;
         }
 
-        public static Care AircraftCare(Entity aircraft, out string status)
+        public static Care AircraftCare(Entity aircraft, out string status) => AircraftCare(aircraft, out status, out _);
+
+        // remainingDays: days left before a replacement aircraft arrives, -1 otherwise.
+        public static Care AircraftCare(Entity aircraft, out string status, out int remainingDays)
         {
+            remainingDays = -1;
             if (InAircraftState(aircraft, AircraftStateMachineComponent.States.UnderConstruction))
             {
                 status = "Under construction";
                 return Care.Fine;
+            }
+            if (IsReplacing(aircraft))
+            {
+                // A replacement only counts down while the hull is at its minimum (see FinishReplacement).
+                if (!AtMinimumHull(aircraft))
+                {
+                    status = "Replacement stuck";
+                    return Care.Serious;
+                }
+                if (aircraft.HasDuration())
+                    remainingDays = (int)Math.Ceiling(Math.Max(0.0, aircraft.Duration().Remaining.TotalDays));
+                status = "Replacing";
+                return Care.Serious;
             }
             var damaged = Below(aircraft, typeof(HitPoints)) || Below(aircraft, typeof(AirCombatArmorComponent));
             var lowFuel = Below(aircraft, typeof(Fuel));
@@ -134,9 +152,7 @@ namespace DevConsole.Runtime
                 ? "Airborne"
                 : InAircraftState(aircraft, AircraftStateMachineComponent.States.Relocating)
                     ? "Relocating"
-                    : InAircraftState(aircraft, AircraftStateMachineComponent.States.Replacing)
-                        ? "Replacing"
-                        : "";
+                    : "";
             if (damaged)
             {
                 status = place.Length > 0 ? $"{place} · damaged" : "Under repair";
@@ -149,6 +165,55 @@ namespace DevConsole.Runtime
             }
             status = place.Length > 0 ? place : "Operational";
             return Care.Fine;
+        }
+
+        public static bool IsReplacing(Entity aircraft) =>
+            InAircraftState(aircraft, AircraftStateMachineComponent.States.Replacing);
+
+        private static bool AtMinimumHull(Entity aircraft)
+        {
+            if (!aircraft.HasHitPoints())
+                return true;
+            var hp = aircraft.HitPoints();
+            return hp.Value <= hp.Minimum + 0.01f;
+        }
+
+        // A destroyed aircraft waits in the Replacing state. The game's ReplacementSystem only
+        // counts down aircraft whose Replaceable flag is on and whose HitPoints are at their
+        // minimum; when the Duration component is complete it adds 1 hit point and triggers Done
+        // (back to the hangar, then repaired over time). Raising the hull of an aircraft in
+        // replacement therefore froze it for good.
+        //
+        // This finishes the replacement the game's way: hull back to its minimum (the game then
+        // restarts the countdown), then the countdown set to complete. Returns true when the game
+        // took the aircraft out of replacement (it gained its first hit point); the hull must not
+        // be raised otherwise.
+        public static bool FinishReplacement(Entity aircraft)
+        {
+            if (!IsReplacing(aircraft) || !aircraft.HasHitPoints() || !aircraft.HasDuration())
+                return false;
+            var hp = aircraft.HitPoints();
+            if (!AtMinimumHull(aircraft))
+                aircraft.AddHitPoints(hp.Minimum, hp.Minimum, hp.Maximum);
+            var duration = aircraft.Duration();
+            aircraft.AddDuration(duration.target, duration.target, duration.active);
+            return !AtMinimumHull(aircraft);
+        }
+
+        // Name of the base an aircraft belongs to (its home base is the base entity itself).
+        public static string AircraftBase(Entity aircraft)
+        {
+            try
+            {
+                if (!aircraft.HasHomeBase())
+                    return "";
+                var geoBase = aircraft.HomeBase().Value;
+                return geoBase != null && geoBase.IsAlive() && geoBase.HasName() ? geoBase.Name().value ?? "" : "";
+            }
+            catch (Exception)
+            {
+                return "";
+            }
         }
 
         public static bool IsAircraftInService(Entity aircraft) =>

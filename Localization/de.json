@@ -254,5 +254,9 @@
   "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: vorheriger oder nächster in der Reihenfolge der Liste (Soldaten Basis für Basis).",
   "Set: \"{0}\" is not a positive whole number (eg. 80)": "Setzen: „{0}“ ist keine positive ganze Zahl (z. B. 80)",
   "Stats ({0}) set to {1}: {2}": "Werte ({0}) auf {1} gesetzt: {2}",
-  "Main stats set to {0} for {1} soldier(s)": "Hauptwerte auf {0} gesetzt für {1} Soldat(en)"
+  "Main stats set to {0} for {1} soldier(s)": "Hauptwerte auf {0} gesetzt für {1} Soldat(en)",
+  "Replacement stuck": "Ersatz hängt fest",
+  "{0} d left": "noch {0} T",
+  "Aircraft: {0} replacement(s) finished": "Flugzeuge: {0} Ersatz abgeschlossen",
+  "Aircraft: {0} replacement(s) could not be finished": "Flugzeuge: {0} Ersatz konnte nicht abgeschlossen werden"
 }

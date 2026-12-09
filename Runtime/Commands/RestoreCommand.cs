@@ -143,7 +143,20 @@ namespace DevConsole.Runtime.Commands
             var noop = new List<string>();
             if (statArg == "all" || statArg == "health")
             {
-                if (StrategyContext.MaxStat(target, typeof(HitPoints), out var hpChanged))
+                // An aircraft in replacement only counts down while its hull is at the minimum:
+                // finish the replacement first, and leave the hull alone if the game did not.
+                var replacing = UnitCare.IsReplacing(target);
+                if (replacing)
+                {
+                    if (UnitCare.FinishReplacement(target))
+                        applied.Add("replacement");
+                    else
+                        host.AppendLine("restore: the replacement of this aircraft could not be finished; hull left as is");
+                }
+                if (
+                    (!replacing || applied.Contains("replacement"))
+                    && StrategyContext.MaxStat(target, typeof(HitPoints), out var hpChanged)
+                )
                     (hpChanged ? applied : noop).Add("health");
             }
             if (statArg == "all" || statArg == "fuel")

@@ -111,7 +111,7 @@ namespace DevConsole.Runtime.UI
 
         // Sort columns.
         private const int ColName = 0, ColProfile = 1, ColRank = 2, ColBase = 3, ColHealth = 4, ColAccuracy = 5, ColState = 6;
-        private const int ColHull = 1, ColFuel = 2, ColAircraftState = 3;
+        private const int ColHull = 1, ColFuel = 2, ColAircraftState = 3, ColAircraftBase = 4;
 
         private sealed class UnitRow
         {
@@ -129,6 +129,7 @@ namespace DevConsole.Runtime.UI
             public float Fuel01 = -1f;
             public UnitCare.Care Care;
             public string Status = "";
+            public string StatusDetail = ""; // already translated, eg. days left before a replacement
         }
 
         private sealed class StatRow
@@ -190,7 +191,10 @@ namespace DevConsole.Runtime.UI
                 var row = new UnitRow { Entity = entity, Name = entity.Name().value };
                 if (aircraft)
                 {
-                    row.Care = UnitCare.AircraftCare(entity, out row.Status);
+                    row.Care = UnitCare.AircraftCare(entity, out row.Status, out var daysLeft);
+                    if (daysLeft >= 0)
+                        row.StatusDetail = Loc.T("{0} d left", daysLeft);
+                    row.Base = UnitCare.AircraftBase(entity);
                     row.Health01 = UnitCare.Ratio(entity, typeof(HitPoints));
                     row.Fuel01 = UnitCare.Ratio(entity, typeof(Xenonauts.Strategy.Components.Fuel));
                     if (entity.HasHitPoints())
@@ -264,6 +268,7 @@ namespace DevConsole.Runtime.UI
             _aircraftTypeIndex = Mathf.Clamp(_aircraftTypeIndex, 0, Mathf.Max(0, _aircraftTypes.Count - 1));
             _aircraftBaseIndex = Mathf.Clamp(_aircraftBaseIndex, 0, _bases.Count);
             _soldierFilters.Base = Mathf.Clamp(_soldierFilters.Base, 0, _bases.Count);
+            _aircraftFilters.Base = Mathf.Clamp(_aircraftFilters.Base, 0, _bases.Count);
             _soldierFilters.Role = Mathf.Clamp(_soldierFilters.Role, 0, _roles.Count);
         }
 
@@ -272,11 +277,11 @@ namespace DevConsole.Runtime.UI
         {
             _visibleUnits.Clear();
             var f = aircraft ? _aircraftFilters : _soldierFilters;
-            var baseName = !aircraft && f.Base > 0 && f.Base - 1 < _baseNames.Count ? _baseNames[f.Base - 1] : null;
+            var baseName = f.Base > 0 && f.Base - 1 < _baseNames.Count ? _baseNames[f.Base - 1] : null;
             var role = !aircraft && f.Role > 0 && f.Role - 1 < _roles.Count ? _roles[f.Role - 1] : null;
             foreach (var unit in _units)
             {
-                if (!MatchesText(unit.Name) && !MatchesText(unit.Role) && !MatchesText(unit.Rank))
+                if (!MatchesText(unit.Name) && !MatchesText(unit.Role) && !MatchesText(unit.Rank) && !MatchesText(unit.Base))
                     continue;
                 if (baseName != null && unit.Base != baseName)
                     continue;
@@ -302,6 +307,7 @@ namespace DevConsole.Runtime.UI
                     ColHull => (a, b) => a.Health01.CompareTo(b.Health01),
                     ColFuel => (a, b) => a.Fuel01.CompareTo(b.Fuel01),
                     ColAircraftState => (a, b) => a.Care.CompareTo(b.Care),
+                    ColAircraftBase => (a, b) => string.Compare(a.Base, b.Base, StringComparison.OrdinalIgnoreCase),
                     _ => byName,
                 }
                 : f.Sort switch
@@ -397,11 +403,20 @@ namespace DevConsole.Runtime.UI
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
 
-            if (aircraft)
-                return;
-
             // Base and profile pickers are drop-downs: they fit however many bases or profiles exist.
             var baseLabels = new[] { Loc.T("All bases") }.Concat(_baseNames).ToArray();
+            if (aircraft)
+            {
+                if (_bases.Count <= 1)
+                    return;
+                GUILayout.BeginHorizontal();
+                DropdownButton("aircraft-filter-base", Loc.T("Base"), f.Base, baseLabels);
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+                DropdownList("aircraft-filter-base", f.Base, baseLabels, i => f.Base = i);
+                return;
+            }
+
             var roleLabels = new[] { Loc.T("All profiles") }.Concat(_roles).ToArray();
             GUILayout.BeginHorizontal();
             if (_bases.Count > 1)
@@ -489,12 +504,13 @@ namespace DevConsole.Runtime.UI
             GUILayout.Space(2);
             GUILayout.BeginHorizontal();
             GUILayout.Space(40);
-            UnitHeader(f, ColName, Loc.T("Name"), aircraft ? 220 : 160);
+            UnitHeader(f, ColName, Loc.T("Name"), 160);
             if (aircraft)
             {
-                UnitHeader(f, ColHull, Loc.T("Hull"), 150);
-                UnitHeader(f, ColFuel, Loc.T("Fuel"), 150);
-                UnitHeader(f, ColAircraftState, Loc.T("State"), 150);
+                UnitHeader(f, ColAircraftBase, Loc.T("Base"), 100);
+                UnitHeader(f, ColHull, Loc.T("Hull"), 140);
+                UnitHeader(f, ColFuel, Loc.T("Fuel"), 140);
+                UnitHeader(f, ColAircraftState, Loc.T("State"), 220);
             }
             else
             {
@@ -520,12 +536,13 @@ namespace DevConsole.Runtime.UI
                         if (!checkedSet.Remove(target))
                             checkedSet.Add(target);
                     });
-                if (GUILayout.Button(unit.Name, s.Label, GUILayout.Width(aircraft ? 220 : 160)))
+                if (GUILayout.Button(unit.Name, s.Label, GUILayout.Width(160)))
                     Defer(() => OpenDetail(target, aircraft));
                 if (aircraft)
                 {
-                    Gauge(unit.Health01, $"{unit.Health:0}/{unit.HealthMax:0}", 150);
-                    Gauge(unit.Fuel01, unit.Fuel01 < 0f ? "—" : $"{unit.Fuel01 * 100f:0} %", 150);
+                    GUILayout.Label(unit.Base.Length > 0 ? unit.Base : "—", s.MutedLabel, GUILayout.Width(100));
+                    Gauge(unit.Health01, $"{unit.Health:0}/{unit.HealthMax:0}", 140);
+                    Gauge(unit.Fuel01, unit.Fuel01 < 0f ? "—" : $"{unit.Fuel01 * 100f:0} %", 140);
                 }
                 else
                 {
@@ -535,7 +552,7 @@ namespace DevConsole.Runtime.UI
                     Gauge(unit.Health01, $"{unit.Health:0}/{unit.HealthMax:0}", 130);
                     GUILayout.Label(unit.Accuracy.ToString("0"), s.Value, GUILayout.Width(45));
                 }
-                GUILayout.Label(StatusText(unit), s.Label, GUILayout.Width(aircraft ? 150 : 130));
+                GUILayout.Label(StatusText(unit), s.Label, GUILayout.Width(aircraft ? 220 : 130));
                 GUILayout.FlexibleSpace();
                 if (GUILayout.Button(Loc.T("Sheet"), s.Button, GUILayout.Width(64)))
                     Defer(() => OpenDetail(target, aircraft));
@@ -564,13 +581,16 @@ namespace DevConsole.Runtime.UI
             GUILayout.EndHorizontal();
         }
 
-        private static string StatusText(UnitRow unit) =>
-            unit.Care switch
+        private static string StatusText(UnitRow unit)
+        {
+            var text = unit.StatusDetail.Length > 0 ? $"{Loc.T(unit.Status)} · {unit.StatusDetail}" : Loc.T(unit.Status);
+            return unit.Care switch
             {
-                UnitCare.Care.Serious => $"<color=#ff7b7b>{Loc.T(unit.Status)}</color>",
-                UnitCare.Care.Minor => $"<color=#ffd166>{Loc.T(unit.Status)}</color>",
-                _ => $"<color=#6ccf85>{Loc.T(unit.Status)}</color>",
+                UnitCare.Care.Serious => $"<color=#ff7b7b>{text}</color>",
+                UnitCare.Care.Minor => $"<color=#ffd166>{text}</color>",
+                _ => $"<color=#6ccf85>{text}</color>",
             };
+        }
 
         // Order of the ‹ › buttons on a sheet: the list as filtered and sorted, grouped by base in
         // the order of the base picker, so the next soldier stays in the same base until its last
@@ -775,7 +795,7 @@ namespace DevConsole.Runtime.UI
             if (_host == null)
                 return;
             BuiltinCommands.WarnOnce(_host);
-            int done = 0, already = 0;
+            int done = 0, already = 0, replaced = 0, stuck = 0;
             foreach (var unit in units)
             {
                 if (!unit.IsAlive())
@@ -784,7 +804,13 @@ namespace DevConsole.Runtime.UI
                 if (aircraft)
                 {
                     var before = UnitCare.AircraftCare(unit, out _);
-                    RestoreAircraftQuietly(unit);
+                    var replacing = UnitCare.IsReplacing(unit);
+                    var finished = replacing && UnitCare.FinishReplacement(unit);
+                    if (replacing && !finished)
+                        stuck++;
+                    else if (finished)
+                        replaced++;
+                    RestoreAircraftQuietly(unit, raiseHull: !replacing || finished);
                     changed = before != UnitCare.Care.Fine;
                 }
                 else
@@ -797,19 +823,27 @@ namespace DevConsole.Runtime.UI
                     already++;
             }
             if (aircraft)
+            {
                 Print(already > 0
                     ? Loc.T("Aircraft: {0} repaired and refuelled, {1} already ready", done, already)
                     : Loc.T("Aircraft: {0} repaired and refuelled", done));
+                if (replaced > 0)
+                    Print(Loc.T("Aircraft: {0} replacement(s) finished", replaced));
+                if (stuck > 0)
+                    Print(Loc.T("Aircraft: {0} replacement(s) could not be finished", stuck));
+            }
             else
                 Print(already > 0
                     ? Loc.T("Care: {0} soldier(s) healed, {1} already fit", done, already)
                     : Loc.T("Care: {0} soldier(s) healed", done));
-            Log.Info($"{LogPrefix} panel care aircraft={aircraft} done={done} already={already}");
+            Log.Info($"{LogPrefix} panel care aircraft={aircraft} done={done} already={already} replaced={replaced} stuck={stuck}");
         }
 
-        private static void RestoreAircraftQuietly(Entity aircraft)
+        // The hull of an aircraft still in replacement must stay at its minimum (UnitCare.FinishReplacement).
+        private static void RestoreAircraftQuietly(Entity aircraft, bool raiseHull)
         {
-            StrategyContext.MaxStat(aircraft, typeof(HitPoints), out _);
+            if (raiseHull)
+                StrategyContext.MaxStat(aircraft, typeof(HitPoints), out _);
             StrategyContext.MaxStat(aircraft, typeof(Xenonauts.Strategy.Components.Fuel), out _);
             StrategyContext.MaxStat(aircraft, typeof(AirCombatArmorComponent), out _);
         }

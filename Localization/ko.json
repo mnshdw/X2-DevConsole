@@ -254,5 +254,9 @@
   "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: 목록 순서에서 이전 또는 다음(병사는 기지별).",
   "Set: \"{0}\" is not a positive whole number (eg. 80)": "설정: \"{0}\"은(는) 양의 정수가 아닙니다(예: 80)",
   "Stats ({0}) set to {1}: {2}": "능력치({0})를 {1}(으)로 설정: {2}",
-  "Main stats set to {0} for {1} soldier(s)": "주요 능력치를 {0}(으)로 설정: 병사 {1}명"
+  "Main stats set to {0} for {1} soldier(s)": "주요 능력치를 {0}(으)로 설정: 병사 {1}명",
+  "Replacement stuck": "교체 멈춤",
+  "{0} d left": "{0}일 남음",
+  "Aircraft: {0} replacement(s) finished": "항공기: 교체 {0}건 완료",
+  "Aircraft: {0} replacement(s) could not be finished": "항공기: 교체 {0}건을 완료하지 못함"
 }

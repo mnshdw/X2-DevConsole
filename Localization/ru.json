@@ -254,5 +254,9 @@
   "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: предыдущий или следующий в порядке списка (солдаты по базам).",
   "Set: \"{0}\" is not a positive whole number (eg. 80)": "Задать: «{0}» — не целое положительное число (например, 80)",
   "Stats ({0}) set to {1}: {2}": "Характеристики ({0}) заданы на {1}: {2}",
-  "Main stats set to {0} for {1} soldier(s)": "Основные характеристики заданы на {0} для {1} солдат"
+  "Main stats set to {0} for {1} soldier(s)": "Основные характеристики заданы на {0} для {1} солдат",
+  "Replacement stuck": "Замена зависла",
+  "{0} d left": "ещё {0} дн.",
+  "Aircraft: {0} replacement(s) finished": "Самолёты: завершено замен: {0}",
+  "Aircraft: {0} replacement(s) could not be finished": "Самолёты: не удалось завершить замен: {0}"
 }

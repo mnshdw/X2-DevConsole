@@ -254,5 +254,9 @@
   "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›: リストの順で前または次へ (兵士は基地ごと)。",
   "Set: \"{0}\" is not a positive whole number (eg. 80)": "設定: 「{0}」は正の整数ではありません (例: 80)",
   "Stats ({0}) set to {1}: {2}": "能力値 ({0}) を {1} に設定: {2}",
-  "Main stats set to {0} for {1} soldier(s)": "主要能力値を {0} に設定: 兵士 {1} 人"
+  "Main stats set to {0} for {1} soldier(s)": "主要能力値を {0} に設定: 兵士 {1} 人",
+  "Replacement stuck": "交換が停止",
+  "{0} d left": "残り {0} 日",
+  "Aircraft: {0} replacement(s) finished": "航空機: {0} 機の交換を完了",
+  "Aircraft: {0} replacement(s) could not be finished": "航空機: {0} 機の交換を完了できませんでした"
 }

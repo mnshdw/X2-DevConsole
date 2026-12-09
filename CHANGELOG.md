@@ -61,3 +61,9 @@
   H of Alt+H would also open the game's debug panel. Mod shortcuts may not use the keys of the
   game's cheat mode, so those cheats (eg. T, max time units of the hovered unit) keep working
   while the panel is open.
+- Repairing an aircraft that is being replaced (`restore health|all`, the panel's repair
+  buttons) finishes the replacement instead of freezing it. The game only counts a replacement
+  down while the hull is at zero, so raising the hull left the aircraft "replacing" for good.
+  Aircraft already stuck that way are shown as *Replacement stuck* and the same repair frees
+  them. The aircraft list shows each aircraft's base (column, filter and search) and the days
+  left before a replacement arrives.

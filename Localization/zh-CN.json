@@ -254,5 +254,9 @@
   "‹ ›: previous or next in the list order (soldiers base by base).": "‹ ›：按列表顺序切换到上一个或下一个（士兵按基地分组）。",
   "Set: \"{0}\" is not a positive whole number (eg. 80)": "设定：“{0}”不是正整数（例如 80）",
   "Stats ({0}) set to {1}: {2}": "属性（{0}）设为 {1}：{2}",
-  "Main stats set to {0} for {1} soldier(s)": "主要属性设为 {0}：{1} 名士兵"
+  "Main stats set to {0} for {1} soldier(s)": "主要属性设为 {0}：{1} 名士兵",
+  "Replacement stuck": "替换卡住",
+  "{0} d left": "剩余 {0} 天",
+  "Aircraft: {0} replacement(s) finished": "飞机：已完成 {0} 架替换",
+  "Aircraft: {0} replacement(s) could not be finished": "飞机：{0} 架替换无法完成"
 }
