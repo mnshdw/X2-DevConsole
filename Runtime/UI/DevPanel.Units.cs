@@ -171,8 +171,10 @@ namespace DevConsole.Runtime.UI
         private Vector2 _statScroll;
 
         private readonly List<string> _aircraftTypes = new();
+        private readonly List<string> _aircraftTypeLabels = new(); // same order, translated names
         private int _aircraftTypeIndex;
         private int _aircraftBaseIndex; // 0 = first base with a free hangar
+        private string _firstFreeHangarBase = "";
 
         // ---------------------------------------------------------------- data
 
@@ -263,8 +265,25 @@ namespace DevConsole.Runtime.UI
                 }
             }
 
+            if (aircraft)
+            {
+                _firstFreeHangarBase = "";
+                for (int i = 0; i < _bases.Count; i++)
+                {
+                    if (StrategyContext.FindEmptyHangarInGeoBase(world, _bases[i]) != null)
+                    {
+                        _firstFreeHangarBase = _baseNames[i];
+                        break;
+                    }
+                }
+            }
             if (aircraft && _aircraftTypes.Count == 0)
+            {
                 _aircraftTypes.AddRange(StrategyContext.ListAircraftTypeNames(world, out _));
+                var labels = StrategyContext.AircraftTypeLabels(world);
+                _aircraftTypeLabels.Clear();
+                _aircraftTypeLabels.AddRange(_aircraftTypes.Select(t => labels.TryGetValue(t, out var l) ? l : t));
+            }
             _aircraftTypeIndex = Mathf.Clamp(_aircraftTypeIndex, 0, Mathf.Max(0, _aircraftTypes.Count - 1));
             _aircraftBaseIndex = Mathf.Clamp(_aircraftBaseIndex, 0, _bases.Count);
             _soldierFilters.Base = Mathf.Clamp(_soldierFilters.Base, 0, _bases.Count);
@@ -606,7 +625,7 @@ namespace DevConsole.Runtime.UI
             }
             _navUnits.Clear();
             // OrderBy is stable: inside a base the list's own order is kept.
-            _navUnits.AddRange(rows.OrderBy(u => aircraft ? 0 : BaseOrder(u)).Select(u => u.Entity));
+            _navUnits.AddRange(rows.OrderBy(BaseOrder).Select(u => u.Entity));
         }
 
         private void DrawUnitNav(Entity unit, bool aircraft)
@@ -631,7 +650,7 @@ namespace DevConsole.Runtime.UI
             GUI.enabled = true;
             GUILayout.Space(8);
             var row = _units.FirstOrDefault(u => u.Entity == unit);
-            var where = !aircraft && row != null && row.Base.Length > 0 ? row.Base + " · " : "";
+            var where = row != null && row.Base.Length > 0 ? row.Base + " · " : "";
             if (index >= 0)
                 GUILayout.Label($"{where}{index + 1}/{count}", s.MutedLabel);
         }
@@ -766,11 +785,16 @@ namespace DevConsole.Runtime.UI
                 GUILayout.Label(Loc.T("No aircraft type found."), s.MutedLabel);
                 return;
             }
-            var type = GUILayout.SelectionGrid(_aircraftTypeIndex, _aircraftTypes.ToArray(), 4, s.Tab);
+            var typeLabels = _aircraftTypeLabels.Count == _aircraftTypes.Count ? _aircraftTypeLabels.ToArray() : _aircraftTypes.ToArray();
+            var type = GUILayout.SelectionGrid(_aircraftTypeIndex, typeLabels, 3, s.Tab);
             if (type != _aircraftTypeIndex)
                 Defer(() => _aircraftTypeIndex = type);
             GUILayout.BeginHorizontal();
-            var baseLabels = new[] { Loc.T("First free hangar") }.Concat(_baseNames).ToArray();
+            // The default names the base it resolves to, so "first free hangar" is never a guess.
+            var firstFree = _firstFreeHangarBase.Length > 0
+                ? Loc.T("First free hangar ({0})", _firstFreeHangarBase)
+                : Loc.T("First free hangar (none free)");
+            var baseLabels = new[] { firstFree }.Concat(_baseNames).ToArray();
             DropdownButton("aircraft-base", Loc.T("Base"), _aircraftBaseIndex, baseLabels);
             GUILayout.Space(16);
             if (GUILayout.Button(Loc.T("Add"), s.AccentButton, GUILayout.Width(110)))

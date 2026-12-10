@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Artitas;
@@ -161,11 +162,12 @@ namespace DevConsole.Runtime.Commands
         {
             if (args.Length == 0 || args[0] == "?" || args[0] == "help")
             {
-                host.AppendLine($"usage: {Sig($"{commandName} complete [all|<name>]")}");
-                host.AppendLine($"  complete         the currently in-progress {commandName}");
+                host.AppendLine($"usage: {Sig($"{commandName} complete [all|<name>] [@<base>]")}");
+                host.AppendLine($"  complete         the currently in-progress {commandName} (every base)");
                 host.AppendLine($"  complete all     every {commandName} project not yet finished");
                 host.AppendLine($"  complete <name>  a specific project (substring match)");
                 host.AppendLine($"  complete ?       list every {commandName} project by status");
+                host.AppendLine($"  @<base>          base credited by 'all' and '<name>' (what they make goes to its stores); default: the first base");
                 return;
             }
             var sub = args[0].ToLowerInvariant();
@@ -196,6 +198,22 @@ namespace DevConsole.Runtime.Commands
                 return;
             }
 
+            // "@<base>" (may hold spaces: everything after the @) picks the credited base.
+            Entity? creditBase = null;
+            var at = Array.FindIndex(args, a => a.StartsWith("@"));
+            if (at >= 0)
+            {
+                var baseQuery = string.Join(" ", args.Skip(at)).Substring(1).Trim();
+                args = args.Take(at).ToArray();
+                if (!StrategyContext.TryFindGeoBaseByName(world, baseQuery, out creditBase, out var baseReason))
+                {
+                    host.AppendLine($"{commandName} complete: {baseReason}");
+                    return;
+                }
+            }
+            creditBase ??= StrategyContext.PickAnyAliveGeoBase(world);
+            var creditName = creditBase != null && creditBase.HasName() ? creditBase.Name().value : "?";
+
             if (args.Length == 0)
             {
                 BuiltinCommands.WarnOnce(host);
@@ -212,7 +230,7 @@ namespace DevConsole.Runtime.Commands
 
             if (args.Length == 1 && args[0].ToLowerInvariant() == "all")
             {
-                var geoBase = StrategyContext.PickAnyAliveGeoBase(world);
+                var geoBase = creditBase;
                 if (geoBase == null)
                 {
                     host.AppendLine($"{commandName} complete all: no alive geo base to credit");
@@ -228,6 +246,7 @@ namespace DevConsole.Runtime.Commands
                 foreach (var p in unfinished)
                     names.Add(StrategyContext.FinishProject(world, p, geoBase));
                 ReportProjectCompletion(host, commandName, "unfinished", names);
+                host.AppendLine($"{commandName} complete all: credited to base {creditName}");
                 if (skippedAircraftBuilds > 0)
                 {
                     host.AppendLine(
@@ -266,7 +285,7 @@ namespace DevConsole.Runtime.Commands
                 );
                 return;
             }
-            var baseForOne = StrategyContext.PickAnyAliveGeoBase(world);
+            var baseForOne = creditBase;
             if (baseForOne == null)
             {
                 host.AppendLine($"{commandName} complete: no alive geo base to credit");
@@ -274,8 +293,8 @@ namespace DevConsole.Runtime.Commands
             }
             BuiltinCommands.WarnOnce(host);
             var name = StrategyContext.FinishProject(world, match, baseForOne);
-            host.AppendLine($"{commandName} complete: finished {name}");
-            Log.Info($"{LogPrefix} {commandName} complete: finished name={name}");
+            host.AppendLine($"{commandName} complete: finished {name} (base {creditName})");
+            Log.Info($"{LogPrefix} {commandName} complete: finished name={name} base={creditName}");
         }
 
         private static void ListAllProjects(

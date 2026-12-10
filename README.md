@@ -52,9 +52,9 @@ The console will print candidates when there are multiple matches. Rank prefixes
 - `stat <stat|all> <delta> <name>` - adjust unit stats (eg. `stat strength 5 jones`, `stat all -2 moon`, `stat fuel 50 angel`); `stat ?` lists stats per kind
 - `restore <stat|all> <name>` - restore stats; for soldiers `health`, `timeunits`; for aircrafts `health`, `fuel`, `armor`; `restore ?` lists stats
 - `aircraft add <type> [base]` - spawn an aircraft into an empty hangar, ignoring research and cost (eg. `aircraft add phantom`); `aircraft add ?` lists aircraft types, with no `base` arg, picks the first base with a free hangar
-- `research complete [<name>|all]` - finish research projects; with no arg, the currently in-progress one; `<name>` one project; `all` every project; `?` lists projects
+- `research complete [<name>|all] [@<base>]` - finish research projects; with no arg, every in-progress one (all bases); `<name>` one project; `all` every project; `@<base>` the base credited by `<name>` and `all` (default: the first base); `?` lists projects
   - in-progress manufacturing orders are finished for every remaining unit (eg. all 7 laser LMGs), one unit at a time through the game's normal delivery
-- `engineering complete [<name>|all]` - finish engineering projects; same as `research complete`
+- `engineering complete [<name>|all] [@<base>]` - finish engineering projects; same as `research complete`; what `<name>` and `all` make goes to the stores of `@<base>` (eg. `engineering complete plasma rifle @Endor`)
 - `build list [base]` - list buildings under construction with progress and time left
 - `build complete [base]` - finish every building under construction, in all bases or in one base; takes effect on the next game tick
 - `build speed <x|reset>` - multiply construction speed (eg. `build speed 10`); with no arg, shows the current multiplier. Kept in memory only: not saved, resets to 1 when the game restarts

@@ -19,15 +19,42 @@ namespace DevConsole.Runtime
             public IReference<Template> Reference = null!;
             public string Path = "";
             public string Id = "";
-            public string Name = "";
+            public string Name = ""; // English, as written in the template
+            // Name in the game's current language; equal to Name in English or when the game
+            // has no translation for it.
+            public string LocalName = "";
             // Screen code of the template's asset: "ST" for a Geoscape (strategy) template,
             // "GC" for a ground combat one; empty when unknown.
             public string Screen = "";
             public bool IsStrategy => Screen == StrategyScreen;
-            public string Label => IsStrategy || Screen.Length == 0 ? $"{Path} ({Name})" : $"{Path} [{Screen}] ({Name})";
+            public bool IsTranslated => LocalName.Length > 0 && !string.Equals(LocalName, Name, StringComparison.OrdinalIgnoreCase);
+            // "Fusil à fusion avancé (Advanced Fusion Rifle)", or the English name alone.
+            public string DisplayName =>
+                Name.Length == 0 ? (LocalName.Length > 0 ? LocalName : Id) : IsTranslated ? $"{LocalName} ({Name})" : Name;
+            public string Label => IsStrategy || Screen.Length == 0 ? $"{Path} ({DisplayName})" : $"{Path} [{Screen}] ({DisplayName})";
         }
 
         private const string StrategyScreen = "ST";
+
+        // The game translates a template's name through its LocalizableGUIDComponent: the name
+        // component is the target, its GUID the translation term (LocalizationManager). Falls
+        // back to the English name when there is no translation.
+        public static string LocalizedName(Template? template, string english)
+        {
+            try
+            {
+                var name = template?.Get<NameComponent>();
+                var guid = template?.Get<LocalizableGUIDComponent>();
+                if (name == null || guid == null)
+                    return english;
+                var local = guid.Localize(name);
+                return string.IsNullOrWhiteSpace(local) ? english : local.Trim();
+            }
+            catch (Exception)
+            {
+                return english;
+            }
+        }
 
         // AssetDescriptor's compressed format is "<screen code>-::-<relative path>", eg.
         // "ST-::-item/weapon/laser_lmg_v2.json". The relative path alone is the same for the
@@ -77,12 +104,51 @@ namespace DevConsole.Runtime
                     Path = path!.Replace('\\', '/'),
                     Id = System.IO.Path.GetFileNameWithoutExtension(path),
                     Name = template!.Get<NameComponent>()?.value ?? "",
+                    LocalName = LocalizedName(template, template.Get<NameComponent>()?.value ?? ""),
                     Screen = ScreenCode(descriptor),
                 });
             }
             if (result.Count == 0)
                 status = "campaign item requisition is empty";
             return Deduplicate(result).OrderBy(i => i.Path, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        public enum Manufacture
+        {
+            None, // no engineering project makes it (alien loot, starting gear...)
+            Locked, // an engineering project makes it, still locked behind research
+            Producible, // an unlocked engineering project makes it
+        }
+
+        // Item -> whether engineering can make it. An engineering project's state machine carries
+        // a DeltaItemEffect with a positive quantity for what it puts in the stores (costs are
+        // paid elsewhere). References are compared like the game does (resolved template file).
+        public static Dictionary<IReference<Template>, Manufacture> ManufactureStatus(World world)
+        {
+            var result = new Dictionary<IReference<Template>, Manufacture>(ReferenceIdentityEqualityComparer<Template>.Default);
+            foreach (Entity project in world.RegisterFamily(Xenonauts.Strategy.Factories.StrategyArchetypes.Project))
+            {
+                try
+                {
+                    if (!project.ProjectType().Is(ProjectType.Engineering()) || !project.HasProjectStateMachine())
+                        continue;
+                    var status = project.UnlockedStateMachine().IsInState(UnlockedStateMachineComponent.States.Unlocked)
+                        ? Manufacture.Producible
+                        : Manufacture.Locked;
+                    foreach (var effect in project.ProjectStateMachine().AllEffects())
+                    {
+                        if (effect is not Xenonauts.Strategy.Data.DeltaItemEffect delta || delta.Quantity <= 0f || delta.Item == null)
+                            continue;
+                        if (!result.TryGetValue(delta.Item, out var known) || known < status)
+                            result[delta.Item] = status;
+                    }
+                }
+                catch (Exception)
+                {
+                    // One odd project must not hide the others.
+                }
+            }
+            return result;
         }
 
         public static List<Item> Deduplicate(IEnumerable<Item> items)
@@ -114,12 +180,14 @@ namespace DevConsole.Runtime
                 if (paths.Count > 0)
                     return paths;
                 var exact = items.Where(i => string.Equals(i.Id, query, StringComparison.OrdinalIgnoreCase)
-                    || string.Equals(i.Name, query, StringComparison.OrdinalIgnoreCase)).ToList();
+                    || string.Equals(i.Name, query, StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(i.LocalName, query, StringComparison.OrdinalIgnoreCase)).ToList();
                 if (exact.Count > 0)
                     return exact;
             }
             return items.Where(i => i.Path.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
-                || i.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
+                || i.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
+                || i.LocalName.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
         }
     }
 }

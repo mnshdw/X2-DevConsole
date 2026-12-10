@@ -10,7 +10,15 @@
   - Bases: construction speed presets or a custom multiplier; buildings under construction with
     progress, time left and *Finish* buttons.
   - Research / Engineering: projects by status with a filter, *Finish* per project, and
-    *Finish everything* behind a second click.
+    *Finish everything* behind a second click. Projects under way get one row per order, grouped
+    by the base whose queue holds it and in queue order, so the same item made in two bases shows
+    twice; orders still waiting their turn are marked as such. A *Deliver to* (engineering) or
+    *Credit to* (research) base picker decides where *Make 1*, *Finish* on a project not started
+    and *Finish everything* put their result; the buttons name that base.
+  - Every action says which base it touches: funds and operation points are marked as shared by
+    every base, base stores and items name the chosen base, construction speed is marked as
+    applying to every base, *Finish the N shown* only finishes the buildings listed, and the
+    aircraft form names the base its "first free hangar" resolves to.
   - Soldiers / Aircraft: sortable table with state, health or hull, fuel and accuracy; filters by
     search, personnel kind (soldiers by default, vehicles such as sentry guns and MARS, scientists,
     engineers, from the game's own division), state, base and loadout profile; check boxes and bulk actions
@@ -21,7 +29,11 @@
     eg. every main stat at 80, also for a selection); adding an aircraft to a free hangar.
   - Panic: panic per region, or all regions at once.
   - Items: every campaign item by category and search, *In stock only*, stock of the chosen base,
-    sortable columns, pages of 60.
+    sortable columns, pages of 60. Names show in the game's language with the English name in
+    brackets (eg. "Fusil à fusion avancé (Advanced Fusion Rifle)"), and the search, the panel and
+    `item add` accept either; the aircraft types of *Add an aircraft* are translated the same way.
+    A *Manufacture* column says whether engineering can make the item (*Producible*: its project
+    is unlocked; *Locked*: research still needed; a dash: no engineering project makes it).
   - Combat: stun or kill all aliens, reload or heal the selected unit, X-ray; targeted actions
     (stun, kill, heal, teleport, spawn a chosen species and rank) armed with a button and applied
     with **Z** on the hovered tile. Healing restores health, clears stun and stops bleeding,
@@ -42,7 +54,9 @@
 
 - `research complete` / `engineering complete` finish every remaining unit of a manufacturing
   order (eg. all 7 laser LMGs), one unit at a time through the game's normal delivery, instead of
-  only the current unit.
+  only the current unit. `complete <name>` and `complete all` take an optional `@<base>`, the
+  base they credit (what they make goes to its stores; the first base by default), and say
+  which base it was.
 - `restore health` / `restore all` in ground combat also stops bleeding.
 - `restore health` / `restore all` on the Geoscape also clears injuries, so the game releases the
   soldier from the medical bay.

@@ -88,6 +88,7 @@ namespace DevConsole.Runtime.UI
         private readonly List<string> _baseNames = new();
         private int _storesBaseIndex;
         private int _buildBaseIndex; // 0 = all bases
+        private int _projectBaseIndex; // base credited by Make 1 / Finish / Finish everything
         private float? _cash;
         private float? _operationPoints;
         private float _alloys;
@@ -292,6 +293,7 @@ namespace DevConsole.Runtime.UI
                 }
                 _storesBaseIndex = Mathf.Clamp(_storesBaseIndex, 0, Mathf.Max(0, _bases.Count - 1));
                 _buildBaseIndex = Mathf.Clamp(_buildBaseIndex, 0, _bases.Count);
+                _projectBaseIndex = Mathf.Clamp(_projectBaseIndex, 0, Mathf.Max(0, _bases.Count - 1));
 
                 switch (_tab)
                 {
@@ -446,7 +448,7 @@ namespace DevConsole.Runtime.UI
         private void DrawResourcesTab()
         {
             var s = _s!;
-            GUILayout.Label(Loc.T("Player"), s.Section);
+            GUILayout.Label(Loc.T("Organisation (shared by every base)"), s.Section);
             _cashInput = ResourceRow(Loc.T("Funds"), FormatAmount(_cash, "$"), _cashInput, AddCash);
             _opInput = ResourceRow(Loc.T("Operation points"), FormatAmount(_operationPoints, ""), _opInput, AddOperationPoints);
 
@@ -459,6 +461,7 @@ namespace DevConsole.Runtime.UI
             }
             BaseSelector("stores", _storesBaseIndex, includeAll: false, i => _storesBaseIndex = i);
             var geoBase = _bases[Mathf.Clamp(_storesBaseIndex, 0, _bases.Count - 1)];
+            GUILayout.Label(Loc.T("Add and Remove below change the stores of {0} only.", PanelData.BaseName(geoBase)), s.MutedLabel);
             _alloysInput = ResourceRow(
                 Loc.T("Alloys"),
                 FormatAmount(_alloys, ""),
@@ -483,7 +486,7 @@ namespace DevConsole.Runtime.UI
         {
             var s = _s!;
             var current = BuildingSpeedPatch.Multiplier;
-            GUILayout.Label(Loc.T("Construction speed"), s.Section);
+            GUILayout.Label(Loc.T("Construction speed (every base)"), s.Section);
             GUILayout.BeginHorizontal(s.Row);
             GUILayout.Label(Loc.T("Current: <b>x{0}</b>", ConstructionService.FormatMultiplier(current)), s.Label, GUILayout.Width(170));
             foreach (var preset in SpeedPresets)
@@ -522,7 +525,7 @@ namespace DevConsole.Runtime.UI
             GUILayout.Label(Loc.T("Under construction ({0})", _buildings.Count), s.Section);
             GUILayout.FlexibleSpace();
             GUI.enabled = _buildings.Count > 0;
-            if (GUILayout.Button(Loc.T("Finish all"), s.AccentButton))
+            if (GUILayout.Button(Loc.T("Finish the {0} shown", _buildings.Count), s.AccentButton))
             {
                 var targets = _buildings.Select(b => b.Entity).ToList();
                 Defer(() => CompleteBuildings(targets));
@@ -563,11 +566,12 @@ namespace DevConsole.Runtime.UI
             GUILayout.Label(Loc.T("Search"), s.Label, GUILayout.Width(80));
             _filter = GUILayout.TextField(_filter, 40, s.Field, GUILayout.Width(220));
             GUILayout.FlexibleSpace();
-            var inProgressCount = _projects.Count(p => p.Status == ProjectEntryStatus.InProgress);
+            var inProgressCount = _projects.Count(p => p.Status == ProjectEntryStatus.InProgress && !p.Waiting);
             GUI.enabled = inProgressCount > 0;
-            if (GUILayout.Button(Loc.T("Finish projects in progress"), s.Button))
+            if (GUILayout.Button(Loc.T("Finish projects in progress (every base)"), s.Button))
                 Defer(() => RunCommand($"{command} complete"));
             GUI.enabled = true;
+            var creditName = _bases.Count > 0 ? _baseNames[Mathf.Clamp(_projectBaseIndex, 0, _bases.Count - 1)] : "";
             var confirming = _confirmAllTab == tab && _confirmActive;
             if (GUILayout.Button(confirming ? Loc.T("Confirm: finish everything") : Loc.T("Finish everything…"), confirming ? s.DangerButton : s.Button))
             {
@@ -575,7 +579,7 @@ namespace DevConsole.Runtime.UI
                     Defer(() =>
                     {
                         _confirmAllUntil = 0f;
-                        RunCommand($"{command} complete all");
+                        RunCommand($"{command} complete all @{creditName}");
                     });
                 else
                     Defer(() =>
@@ -585,11 +589,34 @@ namespace DevConsole.Runtime.UI
                     });
             }
             GUILayout.EndHorizontal();
+
+            // Where things land: orders under way deliver to the base whose queue holds them
+            // (Base column); everything the panel starts itself is credited to the chosen base.
+            if (_bases.Count > 0)
+            {
+                GUILayout.BeginHorizontal();
+                DropdownButton(
+                    "project-base",
+                    tab == Tab.Engineering ? Loc.T("Deliver to") : Loc.T("Credit to"),
+                    _projectBaseIndex,
+                    _baseNames.ToArray()
+                );
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+                DropdownList("project-base", _projectBaseIndex, _baseNames.ToArray(), i => _projectBaseIndex = i);
+                GUILayout.Label(
+                    tab == Tab.Engineering
+                        ? Loc.T("Make 1, Finish (not started) and Finish everything put what they make in the stores of {0}. An order in progress delivers to the base in its Base column.", creditName)
+                        : Loc.T("Finish (not started) and Finish everything credit {0}. A project in progress is credited to the base in its Base column.", creditName),
+                    s.MutedLabel
+                );
+            }
+
             if (confirming)
                 GUILayout.Label(
                     tab == Tab.Engineering
-                        ? Loc.T("Finishes every unfinished engineering project, locked ones included, and makes one unit of each manufacturable item. Click again to confirm.")
-                        : Loc.T("Finishes every unfinished research project at once, locked ones included. Click again to confirm."),
+                        ? Loc.T("Finishes every unfinished engineering project, locked ones included, and makes one unit of each manufacturable item, delivered to {0}. Click again to confirm.", creditName)
+                        : Loc.T("Finishes every unfinished research project at once, locked ones included, credited to {0}. Click again to confirm.", creditName),
                     s.MutedLabel
                 );
 
@@ -694,14 +721,22 @@ namespace DevConsole.Runtime.UI
         private void ProjectRows(List<ProjectEntry> entries, ProjectEntryStatus status, string noun)
         {
             var s = _s!;
+            var inProgress = status == ProjectEntryStatus.InProgress;
             foreach (var entry in entries.Where(p => p.Status == status))
             {
                 GUILayout.BeginHorizontal(s.Row);
-                GUILayout.Label(entry.Display, s.Label, GUILayout.Width(270));
-                GUILayout.Label(entry.Id, s.MutedLabel, GUILayout.Width(210));
-                if (status == ProjectEntryStatus.InProgress)
+                // Under way: the base whose queue holds the order comes first, so the rows of a
+                // base stay together (PanelData sorts them by base, then queue order).
+                if (inProgress)
+                    GUILayout.Label(entry.Base.Length > 0 ? entry.Base : "—", s.Value, GUILayout.Width(110));
+                GUILayout.Label(entry.Display, s.Label, GUILayout.Width(inProgress ? 240 : 270));
+                GUILayout.Label(entry.Id, s.MutedLabel, GUILayout.Width(inProgress ? 170 : 210));
+                if (inProgress)
                 {
-                    ProgressBar(entry.Progress01, 110);
+                    if (entry.Waiting)
+                        GUILayout.Label(Loc.T("Waiting in queue"), s.MutedLabel, GUILayout.Width(110));
+                    else
+                        ProgressBar(entry.Progress01, 110);
                     // Manufacturing orders: units delivered / ordered.
                     GUILayout.Label(
                         entry.UnitsOrdered > 1 ? Loc.T("{0}/{1} units", entry.UnitsDone, entry.UnitsOrdered) : "",
@@ -715,15 +750,19 @@ namespace DevConsole.Runtime.UI
                     if (entry.CanComplete)
                     {
                         var target = entry;
+                        // Engineering buttons that start something name the base that receives it.
+                        var deliverTo = noun == "Engineering" && status != ProjectEntryStatus.InProgress && _bases.Count > 0
+                            ? _baseNames[Mathf.Clamp(_projectBaseIndex, 0, _bases.Count - 1)]
+                            : null;
                         var label = entry.Finishing
                             ? Loc.T("Working…")
                             : status != ProjectEntryStatus.InProgress && entry.Repeatable
-                                ? Loc.T("Make 1")
-                                : Loc.T("Finish");
+                                ? deliverTo != null ? Loc.T("Make 1 → {0}", deliverTo) : Loc.T("Make 1")
+                                : deliverTo != null ? Loc.T("Finish → {0}", deliverTo) : Loc.T("Finish");
                         if (GUILayout.Button(label, s.Button) && !entry.Finishing)
                             Defer(() => CompleteProject(target, noun));
                     }
-                    else
+                    else if (!entry.Waiting)
                     {
                         GUILayout.Label(Loc.T("use the Aircraft tab"), s.MutedLabel);
                     }
@@ -858,7 +897,8 @@ namespace DevConsole.Runtime.UI
             if (!StrategyContext.TryGetWorld(out var world))
                 return;
             BuiltinCommands.WarnOnce(_host!);
-            var message = PanelData.CompleteProject(world, entry);
+            var credit = _bases.Count > 0 ? _bases[Mathf.Clamp(_projectBaseIndex, 0, _bases.Count - 1)] : null;
+            var message = PanelData.CompleteProject(world, entry, credit);
             Print(Loc.T("{0}: {1}", Loc.T(noun), message));
             Log.Info($"{LogPrefix} panel {noun} complete: {message}");
         }
@@ -887,7 +927,8 @@ namespace DevConsole.Runtime.UI
                 return true;
             var query = _appliedFilter.Trim();
             return entry.Display.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
-                || entry.Id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
+                || entry.Id.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
+                || entry.Base.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // Accepts "100000", "100 000", "100,000", "1.5k", "2m". Must be > 0.

@@ -32,6 +32,7 @@ namespace DevConsole.Runtime.UI
             public StrategyItemCatalog.Item Item = null!;
             public string Name = "";
             public float Stock;
+            public StrategyItemCatalog.Manufacture Manufacture;
         }
 
         private readonly List<RegionRow> _regions = new();
@@ -39,6 +40,8 @@ namespace DevConsole.Runtime.UI
 
         private List<StrategyItemCatalog.Item>? _itemCatalog;
         private string _itemCatalogStatus = "";
+        // Refreshed with the stock (research can unlock a project while the tab is open).
+        private Dictionary<Artitas.Core.Utils.IReference<Artitas.Template>, StrategyItemCatalog.Manufacture> _manufacture = new();
         private readonly List<ItemRow> _items = new();
         private int _itemMatches;
         private int _itemsBaseIndex;
@@ -182,6 +185,7 @@ namespace DevConsole.Runtime.UI
                 _stockCache.Clear();
                 foreach (var item in _itemCatalog)
                     _stockCache[item] = PanelData.ReadStores(geoBase, item.Reference);
+                _manufacture = StrategyItemCatalog.ManufactureStatus(world);
                 _stockCacheBase = geoBase;
                 _stockCacheUntil = Time.unscaledTime + 2f;
             }
@@ -192,8 +196,9 @@ namespace DevConsole.Runtime.UI
             {
                 if (category != null && _itemCategoryOf.TryGetValue(item, out var cat) && cat != category)
                     continue;
-                var name = string.IsNullOrWhiteSpace(item.Name) ? item.Id : item.Name;
-                if (!MatchesText(name) && !MatchesText(item.Path))
+                // Name in the game's language, then the English one in brackets; both searchable.
+                var name = item.DisplayName;
+                if (!MatchesText(item.Name) && !MatchesText(item.LocalName) && !MatchesText(item.Path))
                     continue;
                 _stockCache.TryGetValue(item, out var stock);
                 var inStock = IsInStock(stock);
@@ -201,7 +206,8 @@ namespace DevConsole.Runtime.UI
                     _itemsInStock++;
                 if (_itemsInStockOnly && !inStock)
                     continue;
-                matches.Add(new ItemRow { Item = item, Name = name, Stock = stock });
+                _manufacture.TryGetValue(item.Reference, out var manufacture);
+                matches.Add(new ItemRow { Item = item, Name = name, Stock = stock, Manufacture = manufacture });
             }
             // Default: what the base actually holds first (unlimited items count as none).
             matches.Sort((a, b) =>
@@ -210,6 +216,7 @@ namespace DevConsole.Runtime.UI
                 {
                     1 => string.Compare(a.Item.Id, b.Item.Id, StringComparison.OrdinalIgnoreCase),
                     2 => SortableStock(a.Stock).CompareTo(SortableStock(b.Stock)),
+                    3 => a.Manufacture.CompareTo(b.Manufacture),
                     _ => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase),
                 };
                 if (_itemSortDesc)
@@ -234,7 +241,7 @@ namespace DevConsole.Runtime.UI
                     else
                     {
                         _itemSort = column;
-                        _itemSortDesc = column == 2;
+                        _itemSortDesc = column == 2 || column == 3;
                     }
                     _itemPage = 0;
                 });
@@ -276,6 +283,16 @@ namespace DevConsole.Runtime.UI
             return words.Length == 0 ? "Other" : char.ToUpperInvariant(words[0]) + words.Substring(1);
         }
 
+        // Whether engineering can make the item: green when its project is unlocked, amber when
+        // research still locks it, a dash when no engineering project makes it.
+        private static string ManufactureText(StrategyItemCatalog.Manufacture manufacture) =>
+            manufacture switch
+            {
+                StrategyItemCatalog.Manufacture.Producible => $"<color=#6ccf85>{Loc.T("Producible")}</color>",
+                StrategyItemCatalog.Manufacture.Locked => $"<color=#ffd166>{Loc.T("Locked")}</color>",
+                _ => "<color=#8a93a6>—</color>",
+            };
+
         private static string FormatStock(float stock) => float.IsPositiveInfinity(stock) ? Loc.T("unlimited") : Format(stock);
 
         private void DrawItemsTab()
@@ -296,6 +313,11 @@ namespace DevConsole.Runtime.UI
                     _itemsBaseIndex = i;
                     _itemPage = 0;
                 }
+            );
+
+            GUILayout.Label(
+                Loc.T("Stock, Add and Remove are those of {0} only.", _baseNames[Mathf.Clamp(_itemsBaseIndex, 0, _baseNames.Count - 1)]),
+                s.MutedLabel
             );
 
             if (_itemCategories.Count > 0)
@@ -334,9 +356,10 @@ namespace DevConsole.Runtime.UI
 
             GUILayout.BeginHorizontal();
             GUILayout.Space(6);
-            ItemHeader(0, Loc.T("Name"), 260);
-            ItemHeader(1, Loc.T("Identifier"), 250);
-            ItemHeader(2, Loc.T("Stock"), 80);
+            ItemHeader(0, Loc.T("Name"), 330);
+            ItemHeader(1, Loc.T("Identifier"), 160);
+            ItemHeader(2, Loc.T("Stock"), 70);
+            ItemHeader(3, Loc.T("Manufacture"), 110);
             GUILayout.EndHorizontal();
 
             _itemScroll = GUILayout.BeginScrollView(_itemScroll, GUILayout.ExpandHeight(true));
@@ -348,10 +371,11 @@ namespace DevConsole.Runtime.UI
             foreach (var row in _items)
             {
                 GUILayout.BeginHorizontal(s.Row);
-                GUILayout.Label(row.Name, IsInStock(row.Stock) ? s.Label : s.MutedLabel, GUILayout.Width(260));
+                GUILayout.Label(row.Name, IsInStock(row.Stock) ? s.Label : s.MutedLabel, GUILayout.Width(330));
                 var id = row.Item.IsStrategy || row.Item.Screen.Length == 0 ? row.Item.Id : $"{row.Item.Id} [{row.Item.Screen}]";
-                GUILayout.Label(id, s.MutedLabel, GUILayout.Width(250));
-                GUILayout.Label(FormatStock(row.Stock), s.Value, GUILayout.Width(80));
+                GUILayout.Label(id, s.MutedLabel, GUILayout.Width(160));
+                GUILayout.Label(FormatStock(row.Stock), s.Value, GUILayout.Width(70));
+                GUILayout.Label(ManufactureText(row.Manufacture), s.Label, GUILayout.Width(110));
                 GUILayout.FlexibleSpace();
                 var item = row.Item;
                 if (GUILayout.Button(Loc.T("Add"), s.AccentButton, GUILayout.Width(90)))
@@ -410,7 +434,7 @@ namespace DevConsole.Runtime.UI
                 var delta = sign * (float)Math.Round(amount);
                 var result = StrategyContext.AddStoresItem(world, geoBase, item.Reference, delta, out var value);
                 _stockCacheUntil = 0f; // show the new quantity right away
-                var name = string.IsNullOrWhiteSpace(item.Name) ? item.Id : item.Name;
+                var name = item.DisplayName;
                 var baseName = PanelData.BaseName(geoBase);
                 if (result == StrategyContext.ResourceAddResult.NoStackToRemoveFrom)
                 {
