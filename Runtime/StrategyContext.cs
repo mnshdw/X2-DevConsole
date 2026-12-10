@@ -263,6 +263,27 @@ namespace DevConsole.Runtime
             return names;
         }
 
+        // Aircraft type -> label for the panel: the name in the game's language, with the type
+        // used by `aircraft add` in brackets when they differ (eg. "Fantôme (phantom)").
+        public static Dictionary<string, string> AircraftTypeLabels(World world)
+        {
+            var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var template in EnumerateAircraftTemplates(world, out _))
+            {
+                if (!template.Has<XenonautAircraftType>())
+                    continue;
+                var type = template.Get<XenonautAircraftType>().value;
+                if (string.IsNullOrEmpty(type) || labels.ContainsKey(type))
+                    continue;
+                var english = template.Has<NameComponent>() ? template.Get<NameComponent>().value ?? "" : "";
+                var local = StrategyItemCatalog.LocalizedName(template, english);
+                labels[type] = local.Length == 0 || string.Equals(local, type, StringComparison.OrdinalIgnoreCase)
+                    ? type
+                    : $"{local} ({type})";
+            }
+            return labels;
+        }
+
         // Case-insensitive: exact match wins; otherwise unique substring match.
         // Returns null if zero or ambiguous matches; sets matched to the resolved type name.
         public static Template? FindAircraftTemplateByType(
@@ -531,23 +552,10 @@ namespace DevConsole.Runtime
             var completed = new List<string>();
             foreach (var item in snapshot)
             {
-                completed.Add(item.Filename);
-                var task = item.Task;
-                var project = item.Project;
-                world.QueueTask(() =>
-                {
-                    if (
-                        task.IsAlive()
-                        && task.HasProject()
-                        && task.Project().Value == project
-                        && task.IsInProjectStateMachine(
-                            ProjectStateMachineComponent.States.InProgress
-                        )
-                    )
-                    {
-                        task.ProgressPointsToMaximum();
-                    }
-                });
+                // Every remaining unit, not only the current one (see ProjectCompletion).
+                var units = ProjectCompletion.RemainingUnits(item.Task);
+                completed.Add(units > 1 ? $"{item.Filename} x{units}" : item.Filename);
+                ProjectCompletion.CompleteAllUnits(world, item.Task);
             }
             return completed;
         }

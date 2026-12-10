@@ -23,6 +23,7 @@ namespace DevConsole
                 _host = new GameObject(HostObjectName);
                 UnityEngine.Object.DontDestroyOnLoad(_host);
                 _host.AddComponent<DevConsoleHost>();
+                _host.AddComponent<DevConsole.Runtime.UI.DevPanel>();
                 Log.Info($"{LogPrefix} host GameObject attached");
             }
             catch (Exception ex)

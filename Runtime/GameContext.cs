@@ -13,6 +13,12 @@ namespace DevConsole.Runtime
 
         public static bool ConsoleHasFocus { get; set; }
 
+        // True while a text field of the GUI panel has keyboard focus.
+        public static bool PanelHasKeyboardFocus { get; set; }
+
+        // Read by Patches.KeyboardCapturePatch to mute game shortcuts while typing.
+        public static bool KeyboardCaptured => ConsoleHasFocus || PanelHasKeyboardFocus;
+
         public static void RegisterWorld(IModLifecycle.Section section, WeakReference<World> world)
         {
             Worlds[section] = world;

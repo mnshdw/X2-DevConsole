@@ -104,24 +104,11 @@ namespace DevConsole.Runtime.Commands
             var skipped = new List<string>();
             foreach (var entry in targets)
             {
-                var primaryHit = false;
-                foreach (var change in entry.Changes)
-                {
-                    var ok = StrategyContext.AddStat(
-                        target,
-                        change.ComponentType,
-                        delta,
-                        change.MaxOnly
-                    );
-                    if (ok && ReferenceEquals(change.ComponentType, entry.Changes[0].ComponentType))
-                        primaryHit = true;
-                }
-                if (!primaryHit)
+                if (!ApplyEntry(target, entry, delta, out var shown))
                 {
                     skipped.Add(entry.Name);
                     continue;
                 }
-                var shown = StrategyContext.ReadStat(target, entry.ReadType, entry.ReadMaximum);
                 applied.Add(shown.HasValue ? $"{entry.Name}={shown:0}" : $"{entry.Name}=?");
             }
 
@@ -142,6 +129,38 @@ namespace DevConsole.Runtime.Commands
             Log.Info(
                 $"{LogPrefix} stat {kind} name={displayName} delta={delta} applied=[{string.Join(",", applied)}]"
             );
+        }
+
+        // Applies delta to one stat entry of target (soldier or aircraft). Returns false when the
+        // target lacks the entry's primary component. shown is the value the stat sheet renders.
+        // Shared with the GUI panel.
+        public static bool ApplyEntry(Entity target, StatEntry entry, int delta, out float? shown)
+        {
+            shown = null;
+            var primaryHit = false;
+            foreach (var change in entry.Changes)
+            {
+                var ok = StrategyContext.AddStat(target, change.ComponentType, delta, change.MaxOnly);
+                if (ok && ReferenceEquals(change.ComponentType, entry.Changes[0].ComponentType))
+                    primaryHit = true;
+            }
+            if (!primaryHit)
+                return false;
+            shown = StrategyContext.ReadStat(target, entry.ReadType, entry.ReadMaximum);
+            return true;
+        }
+
+        // Gives one stat entry the value target, as the stat sheet shows it: applies the
+        // difference with the current value through ApplyEntry, so every linked component
+        // (eg. health's ceiling and stun) moves with it. Returns false when the target lacks the
+        // stat. The game may cap the result (shown then differs from target).
+        public static bool SetEntry(Entity target, StatEntry entry, int value, out float? shown)
+        {
+            shown = StrategyContext.ReadStat(target, entry.ReadType, entry.ReadMaximum);
+            if (shown == null)
+                return false;
+            var delta = (int)Math.Round(value - shown.Value);
+            return delta == 0 || ApplyEntry(target, entry, delta, out shown);
         }
 
         private delegate bool TryFindStat(string name, out StatEntry entry);

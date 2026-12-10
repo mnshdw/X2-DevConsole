@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using DevConsole.Runtime.UI;
 using UnityEngine;
 using static DevConsole.ModConstants;
 
@@ -8,7 +9,6 @@ namespace DevConsole.Runtime
     [DefaultExecutionOrder(int.MinValue)]
     public class DevConsoleHost : MonoBehaviour
     {
-        private const KeyCode ToggleKey = KeyCode.G;
         private const int MaxLines = 200;
         private const string InputControlName = "DevConsoleInput";
 
@@ -35,6 +35,9 @@ namespace DevConsole.Runtime
         private string _draft = "";
         private bool _moveCaretToEnd;
 
+        // Stops clicks on the console from reaching the game underneath.
+        private readonly UiBlocker _blocker = new("DevConsole.ConsoleBlocker");
+
         private void Awake()
         {
             if (!_registered)
@@ -44,8 +47,14 @@ namespace DevConsole.Runtime
             }
             // Alt avoids Ctrl (used by free-aim) and Shift (held for sprint).
             AppendLine(
-                $"<color=#a0a0a0>DevConsole ready. Press</color> {Key("Alt+G")} <color=#a0a0a0>to toggle,</color> {Key("Esc")} <color=#a0a0a0>to close,</color> {Key("Up/Down")} <color=#a0a0a0>for history. Type</color> {Cmd("help")} <color=#a0a0a0>for commands.</color>"
+                $"<color=#a0a0a0>DevConsole ready. Press</color> {Key(Hotkeys.Label(HotkeyAction.Console))} <color=#a0a0a0>to toggle,</color> {Key(Hotkeys.Label(HotkeyAction.Panel))} <color=#a0a0a0>for the GUI panel,</color> {Key("Esc")} <color=#a0a0a0>to close,</color> {Key("Up/Down")} <color=#a0a0a0>for history. Type</color> {Cmd("help")} <color=#a0a0a0>for commands.</color>"
             );
+        }
+
+        // Drives multi-unit project completion (see ProjectCompletion).
+        private void Update()
+        {
+            ProjectCompletion.Tick();
         }
 
         private void OnEnable()
@@ -65,14 +74,17 @@ namespace DevConsole.Runtime
 
             // Toggle handled here (not in Update) so it works even when the game's
             // Input.GetKeyDown poll is suppressed by GroundCombat input handling.
-            // Alt+G toggles. Esc closes only.
-            if (ev.type == EventType.KeyDown)
+            // The console shortcut (Alt+G by default) toggles. Esc closes only. While the panel
+            // waits for a new shortcut, every key belongs to the panel.
+            if (ev.type == EventType.KeyDown && !Hotkeys.Listening)
             {
-                var isToggle = ev.alt && ev.keyCode == ToggleKey;
+                var isToggle = Hotkeys.Matches(HotkeyAction.Console, ev);
                 var isClose = _visible && ev.keyCode == KeyCode.Escape;
                 if (isToggle || isClose)
                 {
                     SetVisible(!_visible);
+                    if (!_visible)
+                        _blocker.Hide();
                     Log.Info($"{LogPrefix} toggle (OnGUI {ev.keyCode}) -> visible={_visible}");
                     ev.Use();
                     return;
@@ -80,7 +92,10 @@ namespace DevConsole.Runtime
             }
 
             if (!_visible)
+            {
+                _blocker.Hide();
                 return;
+            }
 
             EnsureStyles();
 
@@ -114,6 +129,7 @@ namespace DevConsole.Runtime
             var rect = new Rect(0, screenH - panelH, screenW, panelH);
 
             GUI.Box(rect, GUIContent.none, _panelStyle);
+            _blocker.Show(rect);
 
             const int pad = 8;
             const int lineH = 26;
@@ -342,6 +358,12 @@ namespace DevConsole.Runtime
                 _output.Dequeue();
         }
 
+        // Last n output lines, oldest first (shown in the GUI panel's log area).
+        public List<string> Tail(int n)
+        {
+            return _output.Skip(System.Math.Max(0, _output.Count - n)).ToList();
+        }
+
         public void Clear()
         {
             _output.Clear();
@@ -352,6 +374,7 @@ namespace DevConsole.Runtime
         private void OnDestroy()
         {
             GameContext.ConsoleHasFocus = false;
+            _blocker.Destroy();
             Log.Info($"{LogPrefix} DevConsoleHost destroyed");
         }
     }
